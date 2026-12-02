@@ -32,8 +32,8 @@ Detalle completo, con todos los comandos y opciones, en **`references/proceso.md
 
 1. **Recibir:** PDF en `RAW/` sin tocar. Carpeta `PROCESAMIENTO/PROVEEDOR-EDICION/`.
 2. **Imágenes:** páginas a PNG, fotos originales sin recomprimir, recortes. Catálogos de piezas: una foto por modelo (OCR + `recortar_modelos.py` + `recortes_manuales.py` + `limpiar_textos.py`).
-3. **Transcribir** las tablas a `datos/transcripcion.json`, tal cual. Lo raro va como duda.
-4. **Nombrar** familias en `datos/familias-tb.json`: nombre genérico en español, descripción con hechos, código TB. Antes: `python3 $SK/scripts/consolidar_maestro.py --siguientes`.
+3. **Transcribir** las tablas a `PROVEEDOR-EDICION/datos/transcripcion.json`, tal cual. Lo raro va como duda.
+4. **Nombrar** familias en `PROVEEDOR-EDICION/datos/familias-tb.json`: nombre genérico en español, descripción con hechos, código TB. Antes: `python3 $SK/scripts/consolidar_maestro.py --siguientes`.
 5. **Excel del proveedor:** `python3 $SK/scripts/armar_excel.py PROVEEDOR-EDICION`. Después `consolidar_maestro.py` para el maestro (hoja Conflictos vacía).
 6. **Fotos:** estado de cada una en la hoja Imagenes (Usar / Editar / Revisar / Duplicada / Descartar).
 7. **Catálogo:** `python3 $SK/scripts/armar_catalogo.py PROVEEDOR-EDICION --edicion MM.AAAA --salida Catalogo-<Tema>-<AAAA.MM> --portada <CÓDIGO TB> [--compacto]`.
