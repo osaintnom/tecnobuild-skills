@@ -1,0 +1,7 @@
+.DS_Store
+*.zip
+__pycache__/
+# Nunca subir planillas con costos, precios o datos de clientes
+*.xlsx
+!plugins/**/assets/*plantilla*.xlsx
+.env
