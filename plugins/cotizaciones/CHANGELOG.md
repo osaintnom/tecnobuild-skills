@@ -1,0 +1,36 @@
+# Cambios
+
+## 2.1.0 · 02/12/2026
+- Pasa al repo `tecnobuild-skills` como plugin `cotizaciones` de Claude Code.
+- Funciona en Claude Code: los archivos salen en la carpeta de trabajo; `scripts/instalar.sh` y `requirements.txt` para las dependencias.
+- Sin Playwright, el PDF se genera con Google Chrome instalado (avisa que los desbordes no se revisaron).
+- En Mac, los planos en PDF se convierten con PDFKit, sin instalar nada (`scripts/mac_pdf_a_png.js`).
+- Usa `contexto-tecnobuild` como fuente de voz y marca; `marca.json`, logo y fuentes se sincronizan desde `tecnobuild-base`.
+- Códigos de ítem en naranja `#A9520F` (antes `#BF5F1A`), para que se lean bien en letra chica sobre blanco.
+- Los ejemplos 0016 y 0018 salen de la skill porque tienen cliente y precios reales.
+- Probada con las cotizaciones 0016 y 0018, con planos.
+
+## 2.0.0 · 19.11.2026
+- Una sola skill: une cotizacion-tecnobuild 1.1.0 y proveedor-a-excel-tecnobuild 1.0.0.
+- Nuevo camino "Plantilla": entrega el Excel modelo vacío y, si falta, lo crea de cero (scripts/plantilla.py).
+- Tabla para elegir el camino: plantilla, proveedor → Excel, Excel → PDF, texto → Excel → PDF.
+
+## 1.1.0 · 18.11.2026
+- Excel modelo v2.1: columna interna "Imagen proveedor" (lee también v2.0).
+- Si un ítem no tiene plano del cliente, usa la imagen del proveedor y avisa.
+- Si adjuntan una cotización de fábrica, deriva a la skill proveedor-a-excel-tecnobuild y frena hasta que se carguen los precios.
+
+## 1.0.2 · 18.11.2026
+- Todas las opciones se muestran en tabla (antes, con hasta 4 ítems salían fichas). Las especificaciones van dentro de la fila.
+- Con hasta 4 ítems, la miniatura del plano es más grande.
+
+## 1.0.1 · 18.11.2026
+- Pasos completos para subir a Figma (references/figma.md) y script de envío (scripts/subir_figma.py).
+- Si el entorno no llega a Figma, la skill avisa y entrega el HTML sin reintentar.
+
+## 1.0.0 · 18.11.2026
+- Primera versión. Excel modelo v2.0 (hoja Cotización + Configuración).
+- Portada + una página por opción (tabla o fichas) + anexo de planos opcional.
+- Totales con redondeo a unidades y conversión a pesos.
+- Lista de faltantes, valores por defecto y avisos.
+- Marca incluida (fuentes, logo, colores). Probada con las cotizaciones 0016 y 0018.

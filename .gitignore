@@ -3,5 +3,5 @@
 __pycache__/
 # Nunca subir planillas con costos, precios o datos de clientes
 *.xlsx
-!plugins/**/assets/*plantilla*.xlsx
+!plugins/**/assets/plantilla/*plantilla*.xlsx
 .env

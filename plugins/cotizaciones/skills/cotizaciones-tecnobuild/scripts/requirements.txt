@@ -1,0 +1,5 @@
+openpyxl
+pillow
+pypdf
+pypdfium2
+playwright

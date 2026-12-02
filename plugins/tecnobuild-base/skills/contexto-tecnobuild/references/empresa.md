@@ -36,6 +36,7 @@ Confirmado al 02/12/2026. Fuente original: CLAUDE.md del sitio web.
 
 - Garantía con años definidos.
 - Plazos concretos de cada etapa, o plazos en contrato ("a definir").
+  - Excepción: en una **cotización** van los plazos y condiciones que el equipo carga en el Excel de esa obra. Nunca se completan ni se estiman si no están.
 - Equipo propio de instalación. Hoy trabajamos con subcontratistas: decir «trabajamos con especialistas» o «si la sumás, nos hacemos cargo de la instalación», nunca «nuestro equipo de instaladores».
 - Inspección pre-embarque o certificaciones.
 - Obras, testimonios o cifras que no existen. Nunca poner frases entre comillas como si las dijera un cliente.

@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.2.0 · 02/12/2026
+
+- Nuevo plugin `cotizaciones` 2.1.0, migrado de la skill v2.0.0 (zip). Detalle en `plugins/cotizaciones/CHANGELOG.md`.
+- `herramientas/sincronizar_marca.py`: copia logo, fuentes y `marca.json` de `tecnobuild-base` a las skills que arman PDF.
+- `tecnobuild-base`: aclarado que los plazos de una cotización salen del Excel de cada obra; códigos en naranja `#A9520F` en `estilos-base.css`.
+- Instructivo para personas en `procesos/cotizaciones.md`.
+
 ## 0.1.0 · 02/12/2026
 
 - Repo creado como marketplace de plugins de Claude Code.
