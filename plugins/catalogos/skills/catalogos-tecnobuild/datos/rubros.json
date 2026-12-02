@@ -1,0 +1,230 @@
+{
+ "_nota": "Lista única de rubros, categorías y colores de TECNO.BUILD. Todos los proveedores usan estas categorías. Una categoría nueva se agrega acá (2 letras, que no se repitan).",
+ "rubros": {
+  "HM": {
+   "nombre": "Herrajes de cocina y vestidor",
+   "orden": 1
+  },
+  "BG": {
+   "nombre": "Bachas y grifería",
+   "orden": 2
+  },
+  "MB": {
+   "nombre": "Mamparas y herrajes de baño",
+   "orden": 3
+  },
+  "BA": {
+   "nombre": "Barandas",
+   "orden": 4
+  }
+ },
+ "categorias": {
+  "DE": {
+   "nombre": "Despenseros",
+   "linea": "Cocina",
+   "rubro": "HM",
+   "orden": 1
+  },
+  "CO": {
+   "nombre": "Columnas y laterales extraíbles",
+   "linea": "Cocina",
+   "rubro": "HM",
+   "orden": 2
+  },
+  "PP": {
+   "nombre": "Paneles perforados extraíbles",
+   "linea": "Cocina",
+   "rubro": "HM",
+   "orden": 3
+  },
+  "ES": {
+   "nombre": "Especieros",
+   "linea": "Cocina",
+   "rubro": "HM",
+   "orden": 4
+  },
+  "CB": {
+   "nombre": "Canastos bajo mesada",
+   "linea": "Cocina",
+   "rubro": "HM",
+   "orden": 5
+  },
+  "EQ": {
+   "nombre": "Esquineros",
+   "linea": "Cocina",
+   "rubro": "HM",
+   "orden": 6
+  },
+  "AL": {
+   "nombre": "Alacenas",
+   "linea": "Cocina",
+   "rubro": "HM",
+   "orden": 7
+  },
+  "RE": {
+   "nombre": "Cestos de residuos",
+   "linea": "Cocina",
+   "rubro": "HM",
+   "orden": 8
+  },
+  "PU": {
+   "nombre": "Canastos de puerta",
+   "linea": "Cocina y vestidor",
+   "rubro": "HM",
+   "orden": 9
+  },
+  "VE": {
+   "nombre": "Vestidor",
+   "linea": "Vestidor",
+   "rubro": "HM",
+   "orden": 10
+  },
+  "BE": {
+   "nombre": "Bachas con escurridor",
+   "linea": "Cocina",
+   "rubro": "BG",
+   "orden": 11
+  },
+  "BS": {
+   "nombre": "Bachas sin escurridor",
+   "linea": "Cocina",
+   "rubro": "BG",
+   "orden": 12
+  },
+  "BB": {
+   "nombre": "Bachas de esquinas rectas y bajo mesada",
+   "linea": "Cocina",
+   "rubro": "BG",
+   "orden": 13
+  },
+  "BM": {
+   "nombre": "Bachas hechas a mano",
+   "linea": "Cocina",
+   "rubro": "BG",
+   "orden": 14
+  },
+  "BR": {
+   "nombre": "Bachas redondas",
+   "linea": "Cocina",
+   "rubro": "BG",
+   "orden": 15
+  },
+  "BA": {
+   "nombre": "Mesadas de acero",
+   "linea": "Cocina",
+   "rubro": "BG",
+   "orden": 16
+  },
+  "VA": {
+   "nombre": "Bachas de baño",
+   "linea": "Baño",
+   "rubro": "BG",
+   "orden": 17
+  },
+  "LV": {
+   "nombre": "Lavadero",
+   "linea": "Lavadero",
+   "rubro": "BG",
+   "orden": 18
+  },
+  "GC": {
+   "nombre": "Grifería de cocina",
+   "linea": "Cocina",
+   "rubro": "BG",
+   "orden": 19
+  },
+  "GB": {
+   "nombre": "Grifería de baño",
+   "linea": "Baño",
+   "rubro": "BG",
+   "orden": 20
+  },
+  "AB": {
+   "nombre": "Accesorios de bacha",
+   "linea": "Cocina",
+   "rubro": "BG",
+   "orden": 21
+  },
+  "MP": {
+   "nombre": "Mamparas de baño",
+   "linea": "Baño",
+   "rubro": "MB",
+   "orden": 31
+  },
+  "HB": {
+   "nombre": "Herrajes de mampara",
+   "linea": "Baño",
+   "rubro": "MB",
+   "orden": 32
+  },
+  "PV": {
+   "nombre": "Herrajes de puertas de vidrio y corredizas",
+   "linea": "Puertas",
+   "rubro": "MB",
+   "orden": 33
+  },
+  "BV": {
+   "nombre": "Barandas de vidrio",
+   "linea": "Barandas",
+   "rubro": "BA",
+   "orden": 41
+  },
+  "PO": {
+   "nombre": "Postes de baranda",
+   "linea": "Barandas",
+   "rubro": "BA",
+   "orden": 42
+  },
+  "PA": {
+   "nombre": "Pasamanos y accesorios",
+   "linea": "Barandas",
+   "rubro": "BA",
+   "orden": 43
+  },
+  "CA": {
+   "nombre": "Barandas de cable",
+   "linea": "Barandas",
+   "rubro": "BA",
+   "orden": 44
+  },
+  "RL": {
+   "nombre": "Rellenos y barandas de aluminio",
+   "linea": "Barandas",
+   "rubro": "BA",
+   "orden": 45
+  },
+  "FV": {
+   "nombre": "Fachadas y aleros de vidrio",
+   "linea": "Vidrio estructural",
+   "rubro": "BA",
+   "orden": 46
+  },
+  "MA": {
+   "nombre": "Madera y materia prima",
+   "linea": "Barandas",
+   "rubro": "BA",
+   "orden": 47
+  },
+  "EC": {
+   "nombre": "Escaleras",
+   "linea": "Escaleras",
+   "rubro": "BA",
+   "orden": 48
+  }
+ },
+ "colores": {
+  "Gris nube": "GR",
+  "Blanco nube": "BL",
+  "Gris grafito": "GF",
+  "Cromado": "CR",
+  "Nano plata": "PL",
+  "Naranja": "NA",
+  "Café claro": "CC",
+  "Gris claro": "GC",
+  "Gris oscuro": "GO",
+  "Verde Moran": "VM",
+  "Verde": "VE",
+  "Negro": "NE",
+  "Gris": "GS"
+ }
+}

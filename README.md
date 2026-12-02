@@ -8,9 +8,9 @@ El lugar donde vive cómo trabajamos en TECNO.BUILD. Cada proceso está escrito 
 
 | Plugin | Qué hace | Estado |
 |---|---|---|
-| `tecnobuild-base` | Qué es la empresa, qué se puede afirmar y qué no, voz, marca y códigos TB. Lo usan todas las demás. | ✅ v0.1.1 |
+| `tecnobuild-base` | Qué es la empresa, qué se puede afirmar y qué no, voz, marca y códigos TB. Lo usan todas las demás. | ✅ v0.1.2 |
 | `cotizaciones` | Plantilla, cotización de fábrica → Excel → PDF para el cliente | ✅ v2.1.0 |
-| `catalogos` | Catálogo de proveedor → catálogo TECNO.BUILD | 🔜 |
+| `catalogos` | Catálogo de proveedor → catálogo TECNO.BUILD (PDF + Figma) y maestro de modelos | ✅ v1.0.0 |
 | `aportar` | Sumar lo que aprendiste al repo sin saber git | 🔜 |
 
 ## Instalar (una sola vez)
@@ -29,6 +29,10 @@ En Claude Code, escribí:
 
 ```
 /plugin install cotizaciones@tecnobuild
+```
+
+```
+/plugin install catalogos@tecnobuild
 ```
 
 Probá que quedó bien: en una conversación nueva preguntá *"¿qué no podemos prometerle a un cliente de TECNO.BUILD?"*. Tiene que responder con la lista de la empresa (garantías, plazos, equipo propio…).

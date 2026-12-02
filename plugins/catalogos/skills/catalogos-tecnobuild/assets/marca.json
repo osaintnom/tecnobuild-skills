@@ -1,0 +1,92 @@
+{
+  "version": "1.0.0",
+  "fuente_del_manual": "TECNO.BUILD Manual de marca v2.0 · noviembre 2026",
+  "empresa": {
+    "nombre": "TECNO.BUILD",
+    "grupo": "by Eurotechnologie Group",
+    "email": "facundo@tecno.build",
+    "ciudades": [
+      "Shenzhen",
+      "Hong Kong",
+      "Miami",
+      "Buenos Aires"
+    ],
+    "firmante": {
+      "nombre": "Facundo",
+      "rol": "Venta e instalación · AMBA"
+    }
+  },
+  "colores": {
+    "carbon": "#1C1C1C",
+    "carbon_2": "#252523",
+    "linea_carbon": "#3A3936",
+    "hueso": "#FAFAF5",
+    "hueso_2": "#F1F0E8",
+    "linea_hueso": "#DCDAD1",
+    "naranja": "#D16B21",
+    "naranja_texto_sobre_carbon": "#E8843C",
+    "naranja_boton": "#B5591A",
+    "gris_calido": "#ADADA8",
+    "gris_oscuro": "#66655F",
+    "gris_claro": "#D2D1CA",
+    "blanco": "#FFFFFF",
+    "naranja_texto_chico_sobre_claro": "#A9520F",
+    "gris_texto_sobre_claro": "#5C5B55"
+  },
+  "reglas_de_color": [
+    "Portada sobre carbón, páginas de detalle sobre hueso.",
+    "El naranja es escaso: líneas, rótulos, punto del logo y acentos. Nunca como fondo de texto largo.",
+    "Gris cálido no se usa para texto sobre hueso (contraste insuficiente)."
+  ],
+  "tipografias": {
+    "titulos": {
+      "familia": "Archivo",
+      "archivo": "fuentes/Archivo-SemiExpanded-SemiBold.ttf",
+      "peso": 600,
+      "uso": "Títulos, números grandes, nombres de producto"
+    },
+    "logo": {
+      "familia": "Archivo",
+      "archivo": "fuentes/Archivo-SemiExpanded-Bold.ttf",
+      "peso": 700
+    },
+    "texto": {
+      "familia": "Inter",
+      "archivos": [
+        "fuentes/Inter-Regular.ttf",
+        "fuentes/Inter-Medium.ttf",
+        "fuentes/Inter-SemiBold.ttf",
+        "fuentes/Inter-Bold.ttf"
+      ],
+      "uso": "Párrafos, tablas, aclaraciones"
+    },
+    "rotulos": {
+      "familia": "IBM Plex Mono",
+      "archivos": [
+        "fuentes/IBMPlexMono-Regular.ttf",
+        "fuentes/IBMPlexMono-Medium.ttf"
+      ],
+      "uso": "Rótulos en mayúsculas, códigos, cotas, montos en pesos, 'A definir'"
+    }
+  },
+  "logo": {
+    "sobre_carbon": "logo/logo-principal-hueso.svg",
+    "sobre_hueso": "logo/logo-positivo-carbon.svg",
+    "nota": "Vector armado a partir de la tipografía. El manual marca como pendiente el archivo oficial; reemplazar cuando exista."
+  },
+  "pagina": {
+    "formato": "A4 vertical",
+    "ancho_px": 794,
+    "alto_px": 1123,
+    "margen_lateral_px": 62
+  },
+  "voz": {
+    "idioma": "Español rioplatense, de vos",
+    "reglas": [
+      "Frases cortas, hechos antes que adjetivos.",
+      "No prometer garantías con años, certificaciones ni plazos que no estén confirmados.",
+      "Lo que falta se escribe 'A definir', nunca se inventa."
+    ]
+  },
+  "_nota_naranja_boton": "Cambiado de #BF5F1A a #B5591A el 26/11/2026 (contraste 4.8:1 con texto blanco). Las cotizaciones y catálogos todavía usan #BF5F1A: actualizar al migrarlos."
+}

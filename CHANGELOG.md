@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.3.0 · 02/12/2026
+
+- Nuevo plugin `catalogos` 1.0.0, migrado de `Catalogos/PROCESAMIENTO/_sistema`. Detalle en `plugins/catalogos/CHANGELOG.md`.
+- `rubros.json` y `proveedores.json` pasan a ser estándar del repo (se cambian con revisión, como todo lo demás).
+- `sincronizar_marca.py` también mantiene la marca de catálogos.
+
 ## 0.2.0 · 02/12/2026
 
 - Nuevo plugin `cotizaciones` 2.1.0, migrado de la skill v2.0.0 (zip). Detalle en `plugins/cotizaciones/CHANGELOG.md`.

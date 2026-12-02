@@ -5,4 +5,4 @@ Instructivos para leer como persona (paso a paso, capturas, preguntas frecuentes
 | Proceso | Skill | Estado |
 |---|---|---|
 | [Cotizaciones](cotizaciones.md) | `cotizaciones` | ✅ |
-| Catálogos de proveedores | `catalogos` | 🔜 se migra |
+| [Catálogos de proveedores](catalogos.md) | `catalogos` | ✅ |

@@ -1,0 +1,8 @@
+{
+  "name": "catalogos",
+  "version": "1.0.0",
+  "description": "Catálogo de proveedor → catálogo TECNO.BUILD (PDF + Figma), con códigos TB, Excel por proveedor y maestro de modelos.",
+  "author": {
+    "name": "TECNO.BUILD"
+  }
+}

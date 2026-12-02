@@ -15,16 +15,15 @@ import sys
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FUENTE = os.path.join(RAIZ, "plugins/tecnobuild-base/skills/contexto-tecnobuild/assets")
-COMPARTIDOS = ["marca.json", "logo", "fuentes"]
+# Skills que llevan copia de la marca: carpeta assets/ de cada una y qué archivos lleva
+DESTINOS = {
+    "plugins/cotizaciones/skills/cotizaciones-tecnobuild/assets": ["marca.json", "logo", "fuentes"],
+    "plugins/catalogos/skills/catalogos-tecnobuild/assets": ["marca.json", "logo", "fuentes", "estilos-base.css"],
+}
 
-# Skills que llevan copia de la marca (carpeta assets/ de cada una)
-DESTINOS = [
-    "plugins/cotizaciones/skills/cotizaciones-tecnobuild/assets",
-]
 
-
-def archivos(base):
-    for item in COMPARTIDOS:
+def archivos(base, compartidos):
+    for item in compartidos:
         ruta = os.path.join(base, item)
         if os.path.isdir(ruta):
             for nombre in sorted(os.listdir(ruta)):
@@ -36,9 +35,9 @@ def archivos(base):
 def main():
     revisar = "--revisar" in sys.argv
     diferencias = 0
-    for destino in DESTINOS:
+    for destino, compartidos in DESTINOS.items():
         dst = os.path.join(RAIZ, destino)
-        for rel in archivos(FUENTE):
+        for rel in archivos(FUENTE, compartidos):
             a, b = os.path.join(FUENTE, rel), os.path.join(dst, rel)
             if os.path.exists(b) and filecmp.cmp(a, b, shallow=False):
                 continue

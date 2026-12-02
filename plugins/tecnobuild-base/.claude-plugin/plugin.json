@@ -1,6 +1,6 @@
 {
   "name": "tecnobuild-base",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Contexto oficial de TECNO.BUILD: empresa, marca, voz y códigos TB. Lo usan todas las demás skills.",
   "author": {
     "name": "TECNO.BUILD"

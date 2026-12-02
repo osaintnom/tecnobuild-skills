@@ -17,7 +17,7 @@ TB-TK-PA02-050
 
 ## Dónde está la lista oficial
 
-- Rubros, categorías y colores: `rubros.json` del proceso de catálogos (se migra a este repo con el plugin de catálogos).
+- Rubros, categorías y colores: `plugins/catalogos/skills/catalogos-tecnobuild/datos/rubros.json` del repo (iniciales de proveedores en `proveedores.json`, al lado). Detalle de cómo se arma cada código de modelo en la skill `catalogos-tecnobuild`.
 - Todos los modelos: `TB-modelos-MAESTRO.xlsx` en Google Drive. Tiene columnas internas (proveedor, código de proveedor, costo y precio) que **jamás se publican**.
 
 Una categoría nueva se agrega a la lista oficial (2 letras que no se repitan) antes de usarla.
