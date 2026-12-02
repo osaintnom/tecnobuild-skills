@@ -15,12 +15,12 @@ El lugar donde vive cómo trabajamos en TECNO.BUILD. Cada proceso está escrito 
 
 ## Instalar (una sola vez)
 
-Necesitás Claude Code y acceso a este repo en GitHub (pedíselo a quien lo mantiene).
+Necesitás Claude Code y una cuenta de GitHub invitada a este repo (pedile a Olivier que te invite).
 
 En Claude Code, escribí:
 
 ```
-/plugin marketplace add <organizacion>/tecnobuild-skills
+/plugin marketplace add osaintnom/tecnobuild-skills
 ```
 
 ```
