@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.3.1 · 03/12/2026
+
+- Nuevo rubro **Ventanas** (`VN`) con categorías VC corredizas, VB de abrir, VO oscilobatientes y VF paños fijos (`catalogos` 1.0.1).
+- `tecnobuild-base` 0.1.3: ventanas suma a las categorías de la empresa.
+
 ## 0.3.0 · 02/12/2026
 
 - Nuevo plugin `catalogos` 1.0.0, migrado de `Catalogos/PROCESAMIENTO/_sistema`. Detalle en `plugins/catalogos/CHANGELOG.md`.

@@ -16,6 +16,10 @@
   "BA": {
    "nombre": "Barandas",
    "orden": 4
+  },
+  "VN": {
+   "nombre": "Ventanas",
+   "orden": 5
   }
  },
  "categorias": {
@@ -210,6 +214,30 @@
    "linea": "Escaleras",
    "rubro": "BA",
    "orden": 48
+  },
+  "VC": {
+   "nombre": "Ventanas corredizas",
+   "linea": "Ventanas",
+   "rubro": "VN",
+   "orden": 51
+  },
+  "VB": {
+   "nombre": "Ventanas de abrir (batientes)",
+   "linea": "Ventanas",
+   "rubro": "VN",
+   "orden": 52
+  },
+  "VO": {
+   "nombre": "Ventanas oscilobatientes",
+   "linea": "Ventanas",
+   "rubro": "VN",
+   "orden": 53
+  },
+  "VF": {
+   "nombre": "Paños fijos",
+   "linea": "Ventanas",
+   "rubro": "VN",
+   "orden": 54
   }
  },
  "colores": {
