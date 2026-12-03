@@ -6,7 +6,7 @@ Confirmado al 02/12/2026. Fuente original: CLAUDE.md del sitio web.
 
 - **TECNO.BUILD by Eurotechnologie Group.** Proveedor de terminaciones de edificios: producto importado directo de fábrica, con un solo responsable desde la compra hasta la obra.
 - **Instalación:** servicio **opcional** (decidido el 30/11/2026). Se puede importar sin instalar; si el cliente la suma, la hacen especialistas en el AMBA. Nunca presentarla como incluida u obligatoria. Frases: «Instalación opcional», «si querés, también lo instalamos».
-- **Categorías:** pisos y revestimientos, puertas, cocinas, baños (+ barandas, herrajes, mamparas, bachas y grifería en el catálogo).
+- **Categorías:** pisos y revestimientos, puertas, cocinas, baños, ventanas (+ barandas, herrajes, mamparas, bachas y grifería en el catálogo).
 - **Alcance:** AMBA.
 - **Inicio:** la marca arrancó a mediados de 2026. Es nueva como nombre, pero la experiencia importando viene de Eurotechnologie Group.
 - **Respaldo:** Eurotechnologie Group importa **productos de computación** hace **más de veinte años** (el año exacto está pendiente). Link: https://www.eurotechnologie.co/

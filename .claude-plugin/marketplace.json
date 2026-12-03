@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Skills y procesos estándar de TECNO.BUILD para Claude Code",
-    "version": "0.3.0"
+    "version": "0.3.1"
   },
   "plugins": [
     {
       "name": "tecnobuild-base",
       "source": "./plugins/tecnobuild-base",
       "description": "Contexto oficial de la empresa: qué es TECNO.BUILD, qué se puede afirmar, voz, identidad visual y códigos TB",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "category": "empresa"
     },
     {
@@ -26,7 +26,7 @@
       "name": "catalogos",
       "source": "./plugins/catalogos",
       "description": "Catálogo de proveedor → catálogo TECNO.BUILD (PDF + Figma), con códigos TB, Excel por proveedor y maestro de modelos",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "productos"
     }
   ]

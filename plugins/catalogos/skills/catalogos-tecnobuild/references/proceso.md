@@ -99,6 +99,7 @@ Cada categoría pertenece a un **rubro**. La lista única está en `datos/rubros
 | Bachas y grifería | BE con escurridor · BS sin escurridor · BB esquinas rectas y bajo mesada · BM hechas a mano · BR redondas · BA mesadas de acero · VA bachas de baño · LV lavadero · GC grifería de cocina · GB grifería de baño · AB accesorios de bacha |
 | Mamparas y herrajes de baño | MP mamparas · HB herrajes de mampara · PV herrajes de puertas de vidrio y corredizas |
 | Barandas | BV barandas de vidrio · PO postes · PA pasamanos y accesorios · CA cable · RL rellenos y aluminio · FV fachadas y aleros de vidrio · MA madera y materia prima · EC escaleras |
+| Ventanas | VC corredizas · VB de abrir (batientes) · VO oscilobatientes · VF paños fijos |
 
 En catálogos de muchas piezas (bachas, mamparas, barandas) el código es más simple: `FAMILIA-NN` → `TB-GR-BE01-07` = bacha con escurridor, modelo 07 de la tabla.
 
