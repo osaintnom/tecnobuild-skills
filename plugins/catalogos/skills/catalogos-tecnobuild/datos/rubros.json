@@ -16,6 +16,10 @@
   "BA": {
    "nombre": "Barandas",
    "orden": 4
+  },
+  "AV": {
+   "nombre": "Aberturas",
+   "orden": 6
   }
  },
  "categorias": {
@@ -210,6 +214,30 @@
    "linea": "Escaleras",
    "rubro": "BA",
    "orden": 48
+  },
+  "VB": {
+   "nombre": "Ventanas y puertas batientes de PVC",
+   "linea": "Aberturas de PVC",
+   "rubro": "AV",
+   "orden": 61
+  },
+  "VC": {
+   "nombre": "Ventanas y puertas corredizas de PVC",
+   "linea": "Aberturas de PVC",
+   "rubro": "AV",
+   "orden": 62
+  },
+  "LC": {
+   "nombre": "Ventanas y puertas corredizas de aluminio",
+   "linea": "Aberturas de aluminio",
+   "rubro": "AV",
+   "orden": 63
+  },
+  "LA": {
+   "nombre": "Ventanas de abrir de aluminio",
+   "linea": "Aberturas de aluminio",
+   "rubro": "AV",
+   "orden": 64
   }
  },
  "colores": {

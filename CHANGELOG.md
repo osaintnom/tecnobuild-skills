@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.4.0 · 09/12/2026
+
+- `catalogos` 1.1.0: nuevo rubro **AV Aberturas** con las categorías VB, VC (PVC), LC y LA (aluminio), y cómo armar catálogos que no son de piezas. Detalle en `plugins/catalogos/CHANGELOG.md`.
+
 ## 0.3.0 · 02/12/2026
 
 - Nuevo plugin `catalogos` 1.0.0, migrado de `Catalogos/PROCESAMIENTO/_sistema`. Detalle en `plugins/catalogos/CHANGELOG.md`.

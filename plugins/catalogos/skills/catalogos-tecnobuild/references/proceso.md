@@ -99,6 +99,7 @@ Cada categoría pertenece a un **rubro**. La lista única está en `datos/rubros
 | Bachas y grifería | BE con escurridor · BS sin escurridor · BB esquinas rectas y bajo mesada · BM hechas a mano · BR redondas · BA mesadas de acero · VA bachas de baño · LV lavadero · GC grifería de cocina · GB grifería de baño · AB accesorios de bacha |
 | Mamparas y herrajes de baño | MP mamparas · HB herrajes de mampara · PV herrajes de puertas de vidrio y corredizas |
 | Barandas | BV barandas de vidrio · PO postes · PA pasamanos y accesorios · CA cable · RL rellenos y aluminio · FV fachadas y aleros de vidrio · MA madera y materia prima · EC escaleras |
+| Aberturas | VB batientes de PVC · VC corredizas de PVC · LC corredizas de aluminio · LA de abrir de aluminio (proyectantes y oscilobatientes) |
 
 En catálogos de muchas piezas (bachas, mamparas, barandas) el código es más simple: `FAMILIA-NN` → `TB-GR-BE01-07` = bacha con escurridor, modelo 07 de la tabla.
 
@@ -124,6 +125,15 @@ Hojas:
 - **Dudas**: preguntas para el proveedor.
 
 Columnas **grises** = uso interno (código del proveedor, costo, precio). Columnas **naranja claro** = las completa el equipo. Si se vuelve a correr el script, lo que el equipo cargó en naranja claro se conserva.
+
+### Catálogos que no son de piezas (perfiles, producto terminado)
+`armar_excel.py` está hecho para tablas de piezas con foto (herrajes, bachas, barandas). Cuando el proveedor vende **perfiles** (aberturas de PVC) o **producto terminado con una tipología por serie** (aberturas de aluminio), se arma un script propio en la carpeta del proveedor (`PROVEEDOR-EDICION/armar_xx.py`), como se hizo con los pisos SPC. Ese script:
+- importa de la skill `CSS_EXTRA`, `CHROME`, `e` y `preparar_imagen` (`armar_catalogo.py`), y usa la marca de `assets/`;
+- arma el Excel del proveedor con las mismas reglas (grises internos, naranja claro del equipo, hojas Imagenes y Dudas) y lo conserva al volver a correr;
+- dibuja el esquema de cada modelo en SVG a partir de `familias-tb.json` (no se usan dibujos del proveedor);
+- corre el mismo control de marca con `prohibidos.json` y los códigos del proveedor.
+
+**Aberturas (decidido el 09/12/2026):** una familia por serie y los modelos son las tipologías del catálogo. **De aislación térmica o acústica no se habla** (ni valores U, ni dB, ni "A definir"). Los valores de ensayo del proveedor (aire, agua, viento) quedan en una hoja gris del Excel y no salen al catálogo hasta que se decida publicarlos. Las medidas son "a medida de tu obra" o "A definir".
 
 ### 5b · Actualizar el maestro
 ```bash
