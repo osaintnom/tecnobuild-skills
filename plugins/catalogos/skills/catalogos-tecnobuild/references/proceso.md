@@ -80,7 +80,7 @@ python3 $SK/scripts/limpiar_textos.py PROVEEDOR
 - El OCR de macOS ubica cada código. El recortador toma la foto de esa pieza según cómo está armada la página (`datos/disposicion.json`: foto arriba, a la izquierda, abajo, kit o barra gris).
 - Todo texto con letras dentro de la foto se tapa en blanco; `limpiar_textos.py` repasa y avisa si queda algo del proveedor.
 - Si el PDF trae cada producto como imagen separada (como bachas), se usa esa imagen directamente.
-- En el catálogo, las familias con fotos por modelo salen como **grilla de tarjetas** (foto, código, nombre, medidas). Los modelos sin foto van en una lista "Otros modelos" al final de la familia.
+- En el catálogo, las familias con fotos por modelo salen como **grilla de tarjetas** (foto, código, nombre, medidas). Los modelos sin foto **no salen en el PDF**: `faltantes.md` los lista para cargarles foto o pasarlos a `Activo = No` (desde 10/12/2026; antes salían en una lista "Otros modelos" de solo códigos).
 
 ### 3 · Transcribir modelos
 Claude lee cada tabla y la vuelca en `datos/transcripcion.json`, **tal cual dice el proveedor** (códigos, medidas en mm, materiales, colores). Todo lo raro va como `duda`: códigos repetidos, medidas que no cierran, colores que faltan.
@@ -144,7 +144,7 @@ En la hoja **Imagenes** cada foto tiene un estado:
 | Descartar | No sirve | No se usa |
 
 Para retocar: abrí la foto de `02-fotos-principales/`, editala con tus medios, guardala en `03-editadas/` como `p11a-tb.jpg` y escribí esa ruta en **Archivo editado** (`imagenes/03-editadas/p11a-tb.jpg`). Pasá el estado a **Editada**.
-Mientras una foto esté en "Editar" sin archivo editado, el catálogo muestra "Foto en edición".
+Mientras una foto esté en "Editar" o "Descartar" sin archivo editado, el script **no genera el PDF** y lo anota en `faltantes.md`. Para mirar cómo va, agregá `--borrador`: sale el PDF con esa familia sin foto (nunca con un cartel de "Foto en edición"). Un borrador no se entrega.
 
 ### 7 · Generar el catálogo
 ```bash
@@ -158,7 +158,9 @@ Para usar una foto ambientada en la portada: `--portada-img imagenes/02-fotos-pr
 
 Catálogos con muchos productos chicos o repetidos: agregá `--compacto`. Junta dos familias de la misma categoría en una página cuando cada una tiene hasta 9 filas (en HNOSS bajó de 52 a 41 páginas). Si hay familias casi iguales (misma foto, solo cambia una medida o un material), conviene unirlas en una sola familia en `familias-tb.json` (como ES01 = p16a + p16b).
 
-Estructura: portada (foto a toda página, logo grande; la elige `--portada`) · índice con "cómo leer el código" · una página por familia (foto, descripción, materiales, colores, tabla de modelos) · contratapa con contacto. Sin precios.
+Estructura: portada (foto a toda página, logo grande; la elige `--portada`) · **quiénes somos** (página 2, con los textos de `empresa.presentacion` y `empresa.oficinas` de `marca.json`) · índice con "cómo leer el código" · una página por familia (foto, descripción, materiales, colores, tabla de modelos) · contratapa con «Pedí tu cotización», el texto de `--cierre` y el contacto (mail, WhatsApp y web de `marca.json`; los vacíos no salen). Sin precios.
+
+El cierre por defecto pide los datos de la obra. Adaptalo al rubro, por ejemplo en pisos: `--cierre "Contanos tu obra: metros cuadrados, línea y diseño. Precio, plazo de entrega y medidas se definen en cada cotización."`
 
 ### 8 · Controlar antes de mandar
 - [ ] El script terminó sin "ERROR control de marca".

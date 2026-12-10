@@ -1,5 +1,8 @@
 # Cambios
 
+## 2.1.1 · 10/12/2026
+- Marca sincronizada desde `tecnobuild-base`: el pie ya no nombra Shenzhen como oficina (es zona de fábricas).
+
 ## 2.1.0 · 02/12/2026
 - Pasa al repo `tecnobuild-skills` como plugin `cotizaciones` de Claude Code.
 - Funciona en Claude Code: los archivos salen en la carpeta de trabajo; `scripts/instalar.sh` y `requirements.txt` para las dependencias.

@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.5.0 · 10/12/2026
+
+- `tecnobuild-base` 0.1.4: `marca.json` sin Shenzhen en `ciudades` (contradecía `references/empresa.md`: es zona de fábricas, no oficina). Suma `web`, `whatsapp` (vacío hasta que se confirme), `presentacion` y `oficinas`.
+- `catalogos` 1.2.0: criterios de selección y arreglos del script tras revisar los catálogos 11.2026. Detalle en `plugins/catalogos/CHANGELOG.md`.
+- `cotizaciones` 2.1.1: marca sincronizada.
+
 ## 0.3.0 · 02/12/2026
 
 - Nuevo plugin `catalogos` 1.0.0, migrado de `Catalogos/PROCESAMIENTO/_sistema`. Detalle en `plugins/catalogos/CHANGELOG.md`.
