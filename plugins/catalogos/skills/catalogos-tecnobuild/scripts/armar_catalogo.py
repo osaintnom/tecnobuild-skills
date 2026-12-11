@@ -202,13 +202,17 @@ def tabla_familia(filas, cfg, multi_niv):
     return cab, filas_html
 
 
-def paginas_grilla(fam, mods, img_rel, lab_extra=""):
-    """Catálogos de piezas: una tarjeta por modelo con su foto. Devuelve lista de cuerpos de página."""
+def paginas_grilla(fam, mods, img_rel, lab_extra="", avisos=None):
+    """Catálogos de piezas: una tarjeta por modelo con su foto. Devuelve lista de cuerpos de página.
+    Los modelos sin foto NO salen en el PDF (criterio del 10/12/2026): se avisan para pasarlos a Activo = No."""
     segs = [[x.strip() for x in str(m.get("Detalle") or "").split(" · ") if x.strip()] for m in mods]
     comunes = [x for x in (segs[0] if segs else []) if all(x in sg for sg in segs)]
     comun = " · ".join(comunes)
     sin_foto = [m for m in mods if not m.get("_img")]
     mods = [m for m in mods if m.get("_img")]
+    if sin_foto and avisos is not None:
+        avisos.append(f"{fam['Código TB']}: {len(sin_foto)} modelo(s) sin foto no salen en el PDF "
+                      f"({', '.join(m['Código TB'] for m in sin_foto)}). Cargales foto o pasalos a Activo = No.")
     cards = []
     for m in mods:
         img = m.get("_img")
@@ -231,7 +235,7 @@ def paginas_grilla(fam, mods, img_rel, lab_extra=""):
     specs = f"<div class='specs'><div><b>COMÚN A TODOS</b>{e(comun)}</div></div>" if comun else ""
     foto_f = f'<div class="gph" style="background-image:url({img_rel})"></div>' if img_rel else ""
     cab = f"""<div class="ghead">{foto_f}<div class="info">
-      <div class="lab">{e(fam['Código TB'])} · {len(mods) + len(sin_foto)} {"modelo" if len(mods) + len(sin_foto) == 1 else "modelos"}</div>
+      <div class="lab">{e(fam['Código TB'])} · {len(mods)} {"modelo" if len(mods) == 1 else "modelos"}</div>
       <h2 class="h1">{e(fam['Nombre'])}</h2>
       <div class="sub">{e(fam['Subtítulo'])}</div>
       <p class="dsc">{e(fam['Descripción'])}</p>{specs}</div></div>"""
@@ -245,25 +249,15 @@ def paginas_grilla(fam, mods, img_rel, lab_extra=""):
         cuerpos.append(f'{top}<div class="grid">{"".join(tramo)}</div>')
         i += n
         k += 1
-    if sin_foto:
-        filas = "".join(f"<tr><td class='pn'>{e(m['Código TB'])}</td><td class='med'>{e(' · '.join(x for x in [y.strip() for y in str(m.get('Detalle') or '').split(' · ')] if x and x not in comunes))}</td><td class='med'>{e(m.get('Medida (texto)') or '')}</td></tr>" for m in sin_foto)
-        tabla = f"<div class='otros'><div class='lab'>Otros modelos de la familia (sin foto)</div><table><thead><tr><th>CÓDIGO</th><th>DETALLE</th><th>MEDIDA</th></tr></thead><tbody>{filas}</tbody></table></div>"
-        n_ult = len(cards) if len(cuerpos) == 1 else len(cards) - (por_pag_1 + por_pag * (len(cuerpos) - 2))
-        cap_ult = por_pag_1 if len(cuerpos) == 1 else por_pag
-        filas_lib = max(0, (cap_ult - n_ult) // 4 * 8 - 3) if len(cards) else 30
-        if len(sin_foto) <= filas_lib:
-            cuerpos[-1] += tabla
-        else:
-            cuerpos.append(f"""<div class="cont"><div class="lab">{e(fam['Código TB'])} · continuación</div><h2 class="h1">{e(fam['Nombre'])}</h2></div>{tabla}""")
     return cuerpos
 
 
-def pagina_familia(fam, mods, cat, n_pag, total, img_rel, aviso_img, edicion, modo="pagina", cfg=None, aspecto=0.72):
+def pagina_familia(fam, mods, cat, n_pag, total, img_rel, aviso_img, edicion, modo="pagina", cfg=None, aspecto=0.72, avisos=None):
     """Devuelve una lista de cuerpos de página (la primera con foto; las siguientes, continuación de la tabla).
     En modo 'media' devuelve un solo bloque para compartir página."""
     cfg = cfg or {}
     if sum(1 for m in mods if m.get("_img")) >= max(1, len(mods) // 4) and modo != "media":
-        return paginas_grilla(fam, mods, img_rel, (cfg.get("col_modelo") or "").replace(" (MM)", "").capitalize())
+        return paginas_grilla(fam, mods, img_rel, (cfg.get("col_modelo") or "").replace(" (MM)", "").capitalize(), avisos)
     filas = agrupar_tabla(mods)
     colores = []
     for m in mods:
@@ -309,14 +303,19 @@ def pagina_familia(fam, mods, cat, n_pag, total, img_rel, aviso_img, edicion, mo
     nota_html = f'<p class="fn">{nota}</p>' if nota else ""
 
     def foto_div(alto, ancho=None):
+        # Sin foto aprobada no se imprime ningún recuadro ni "Foto en edición" (criterio del 10/12/2026):
+        # la familia sale sin foto y queda anotada en faltantes.md.
+        if not img_rel:
+            return ""
         est = f"height:{alto}px" + (";background-size:contain;background-color:#FAFAF5" if horizontal else "")
-        if img_rel:
-            return f'<div class="ph" style="{est};background-image:url({img_rel})"></div>'
-        return f'<div class="ph vacia" style="height:{alto}px"><span class="ad">FOTO EN EDICIÓN</span></div>'
+        return f'<div class="ph" style="{est};background-image:url({img_rel})"></div>'
+
+    def columnas(ancho):
+        return f"{ancho}px 1fr" if img_rel else "1fr"
 
     if modo == "media":
         return f"""
-  <div class="media">
+  <div class="media" style="grid-template-columns:{'250px 1fr' if img_rel else '1fr'}">
     {foto_div(400)}
     <div class="info2">{info}{tabla([h for h, _ in filas_html])}{nota_html}</div>
   </div>"""
@@ -339,7 +338,7 @@ def pagina_familia(fam, mods, cat, n_pag, total, img_rel, aviso_img, edicion, mo
         else:
             alto_foto = max(min(380, hero_min), min(760, libre))
             ancho = max(300, min(400, round(alto_foto * 0.72)))
-        cuerpos.append(f"""<div class="hero" style="grid-template-columns:{ancho}px 1fr">{foto_div(alto_foto)}{info}</div>
+        cuerpos.append(f"""<div class="hero" style="grid-template-columns:{columnas(ancho)}">{foto_div(alto_foto)}{info}</div>
   {tabla([h for h, _ in filas_html])}{nota_html}""")
         return cuerpos
     # tabla larga: primera página con foto mínima, el resto en páginas de continuación
@@ -350,7 +349,7 @@ def pagina_familia(fam, mods, cat, n_pag, total, img_rel, aviso_img, edicion, mo
         if usado + a > cap and trs:
             ancho = 400 if horizontal else 300
             if primera:
-                cuerpos.append(f"""<div class="hero" style="grid-template-columns:{ancho}px 1fr">{foto_div(hero_min)}{info}</div>
+                cuerpos.append(f"""<div class="hero" style="grid-template-columns:{columnas(ancho)}">{foto_div(hero_min)}{info}</div>
   {tabla(trs)}<p class="fn">Sigue en la página siguiente.</p>""")
             else:
                 cuerpos.append(f"""<div class="cont"><div class="lab">{e(fam['Código TB'])} · continuación</div><h2 class="h1">{e(fam['Nombre'])}</h2></div>
@@ -361,7 +360,7 @@ def pagina_familia(fam, mods, cat, n_pag, total, img_rel, aviso_img, edicion, mo
         usado += a
         restantes.pop(0)
     if primera:
-        cuerpos.append(f"""<div class="hero" style="grid-template-columns:300px 1fr">{foto_div(hero_min)}{info}</div>{tabla(trs)}{nota_html}""")
+        cuerpos.append(f"""<div class="hero" style="grid-template-columns:{columnas(300)}">{foto_div(hero_min)}{info}</div>{tabla(trs)}{nota_html}""")
     else:
         cuerpos.append(f"""<div class="cont"><div class="lab">{e(fam['Código TB'])} · continuación</div><h2 class="h1">{e(fam['Nombre'])}</h2></div>
   {tabla(trs)}{nota_html}""")
@@ -423,7 +422,10 @@ CSS_EXTRA = """
 .cn{font-size:10px;font-weight:600;line-height:1.25;margin-top:2px}
 .cd{font-size:8.5px;color:#66655F;line-height:1.3;margin-top:2px}
 .cm{font-family:'IBM Plex Mono',monospace;font-size:8px;color:#66655F;margin-top:2px}
-.otros{margin-top:18px}.otros table{margin-top:8px}.otros td{height:20px;font-size:9px}
+.pres .h1{font-size:34px;line-height:1.1;margin-top:10px;max-width:600px}
+.pres .pl{margin-top:34px;max-width:600px;border-top:2px solid #1C1C1C}
+.pres .pl p{font-size:13px;line-height:1.55;padding:12px 0;margin:0;border-bottom:1px solid #DCDAD1}
+.pres .of{margin-top:30px;display:grid;gap:7px;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1px;color:#66655F;text-transform:uppercase}
 .media{display:grid;grid-template-columns:250px 1fr;gap:24px;margin-top:20px;height:440px;overflow:hidden}
 .media+.media{border-top:2px solid #1C1C1C;padding-top:20px;margin-top:22px;height:462px}
 .media .h1{font-size:20px;margin-top:8px}
@@ -446,6 +448,10 @@ def main():
     ap.add_argument("--portada", default="", help="código TB de la familia cuya foto va en la portada")
     ap.add_argument("--portada-img", default="", help="foto ambientada para la portada (ruta dentro de la carpeta del proveedor)")
     ap.add_argument("--compacto", action="store_true", help="junta 2 familias chicas de la misma categoría en una página")
+    ap.add_argument("--cierre", default="Contanos tu obra: qué productos, cuántas unidades y para cuándo. Precio, plazo de entrega y medidas especiales se definen en cada cotización.",
+                    help="texto de la contratapa, debajo de «Pedí tu cotización»")
+    ap.add_argument("--borrador", action="store_true",
+                    help="genera el PDF aunque haya fotos pendientes (solo para revisar; no se entrega)")
     a = ap.parse_args()
 
     carpeta = os.path.abspath(a.carpeta)
@@ -509,7 +515,7 @@ def main():
                 faltan.append(f"{cod}: el archivo editado '{editado}' no existe.")
                 origen = None
         elif estado in ("Editar", "Descartar"):
-            faltan.append(f"{cod}: la foto {bloque} está marcada '{estado}' ({im.get('Motivo') or ''}). Sale 'Foto en edición'.")
+            faltan.append(f"{cod}: la foto {bloque} está marcada '{estado}' ({im.get('Motivo') or ''}). La familia sale sin foto.")
         else:
             origen = os.path.join(carpeta, im.get("Foto principal") or f"imagenes/02-fotos-principales/{bloque}-principal.jpg")
             if estado == "Revisar":
@@ -535,7 +541,7 @@ def main():
             fam = fams_pag[0]
             c = fam["Código TB"]
             cuerpos = pagina_familia(fam, mods_de[c], cat, 0, 0, rel_de[c], "", a.edicion,
-                                     cfg=cfg_de.get(c, {}), aspecto=aspecto_de.get(c, 0.72))
+                                     cfg=cfg_de.get(c, {}), aspecto=aspecto_de.get(c, 0.72), avisos=avisos)
             for n, cu in enumerate(cuerpos):
                 bloques_pag.append((cat, cu, "", [fam] if n == 0 else []))
         else:
@@ -543,9 +549,10 @@ def main():
                                             cfg=cfg_de.get(f["Código TB"], {}), aspecto=aspecto_de.get(f["Código TB"], 0.72))
                              for f in fams_pag)
             bloques_pag.append((cat, cuerpo, "doble", fams_pag))
-    total = len(bloques_pag) + n_idx + 2
+    # portada + presentación + índice + familias + contratapa
+    total = len(bloques_pag) + n_idx + 3
     for k, (cat, cuerpo, clase, fams_ini) in enumerate(bloques_pag):
-        n_pag = k + 2 + n_idx
+        n_pag = k + 3 + n_idx
         for fam in fams_ini:
             indice.append((fam["Código TB"].split("-")[2][:2], fam["Código TB"], fam["Nombre"], fam["Subtítulo"], n_pag))
         paginas_fam.append(pagina(cat, n_pag, total, a.edicion, cuerpo, (clase + (" compacta" if "<!--compacta-->" in cuerpo else "")).strip()))
@@ -559,13 +566,19 @@ def main():
     css = open(os.path.join(MARCA, "estilos-base.css"), encoding="utf-8").read() + CSS_EXTRA
     emp = marca["empresa"]
     ciudades = " · ".join(emp["ciudades"])
+    # modelos que de verdad salen: en las grillas, solo los que tienen foto
+    n_visibles = 0
+    for f in orden:
+        ms = mods_de[f["Código TB"]]
+        con_foto = sum(1 for m in ms if m.get("_img"))
+        n_visibles += con_foto if con_foto >= max(1, len(ms) // 4) else len(ms)
 
     shutil.copy(os.path.join(MARCA, "logo", "logo-principal-hueso.svg"), os.path.join(out, "img", "logo-hueso.svg"))
     portada = f"""
 <section class="page dark cover">
   {f'<div class="bg" style="background-image:url({portada_img})"></div>' if portada_img else ''}
   <div class="top"><div><img src="img/logo-hueso.svg" alt="TECNO.BUILD"><div class="bar"></div></div>
-    <div class="tr">CATÁLOGO {e(a.edicion)}<br>{len(orden)} FAMILIAS · {len(modelos)} MODELOS</div></div>
+    <div class="tr">CATÁLOGO {e(a.edicion)}<br>{len(orden)} FAMILIAS · {n_visibles} MODELOS</div></div>
   <div class="txt"><div class="title">{e(a.titulo)}<span class="d">.</span></div>
   <p class="desc">{e(a.bajada)}</p></div>
   <div class="foot"><div><b>{e(emp['nombre'])}</b> {e(emp['grupo'])}<br>{e(ciudades)}</div><div class="n">01 / {total:02d}</div></div>
@@ -583,7 +596,7 @@ def main():
         howto = f"""<div class="howto"><div class="lab">Cómo leer el código</div>
     <div class="k">{e(ej[0])}-{e(ej[1])}<span>-</span>{e(ej[2])}<span>-</span>{e(ej[3])}</div>
     <div class="g" style="grid-template-columns:repeat(3,1fr)"><div>{e(ej[0])}-{e(ej[1])} · PROVEEDOR</div><div>{e(ej[2])} · FAMILIA</div><div>{e(ej[3])} · MODELO</div></div>
-    <div class="g" style="margin-top:10px;grid-template-columns:1fr">CADA FAMILIA AGRUPA MODELOS DEL MISMO TIPO. LA TABLA DE CADA PÁGINA LISTA LAS MEDIDAS DE TODOS LOS MODELOS.</div>
+    <div class="g" style="margin-top:10px;grid-template-columns:1fr">CADA FAMILIA AGRUPA MODELOS DEL MISMO TIPO. MÁS MODELOS Y MEDIDAS A PEDIDO.</div>
   </div>"""
     else:
         howto = f"""<div class="howto"><div class="lab">Cómo leer el código</div>
@@ -606,20 +619,33 @@ def main():
   <div class="tr">CATÁLOGO {e(a.edicion)}<br>ÍNDICE{f" {k + 1}/{n_idx}" if n_idx > 1 else ""}</div>
   {'<div class="lab" style="margin-top:34px">Índice</div><div class="h1">Productos</div>' + howto if k == 0 else '<div style="height:20px"></div>'}
   <div class="idx">{''.join(filas_idx)}</div>
-  <div class="foot"><div><b>TECNO.BUILD</b> · Medidas en milímetros.</div><div class="n">{k + 2:02d} / {total:02d}</div></div>
+  <div class="foot"><div><b>TECNO.BUILD</b> · Medidas en milímetros.</div><div class="n">{k + 3:02d} / {total:02d}</div></div>
 </section>"""
 
+    # Página 2: quiénes somos. Solo hechos confirmados (marca.json ← references/empresa.md de tecnobuild-base).
+    presentacion = f"""
+<section class="page pres">
+  <div class="logo">TECNO<span class="d">.</span>BUILD</div><div class="logobar"></div>
+  <div class="tr">CATÁLOGO {e(a.edicion)}<br>QUIÉNES SOMOS</div>
+  <div class="lab" style="margin-top:34px">Quiénes somos</div>
+  <div class="h1">Terminaciones de obra, directo de fábrica<span class="d">.</span></div>
+  <div class="pl">{''.join(f'<p>{e(t)}</p>' for t in emp.get('presentacion', []))}</div>
+  <div class="of">{''.join(f'<div>{e(o)}</div>' for o in emp.get('oficinas', []))}</div>
+  <div class="foot"><div><b>{e(emp['nombre'])}</b> {e(emp['grupo'])}</div><div class="n">02 / {total:02d}</div></div>
+</section>"""
+
+    contacto = [emp["email"]] + [x for x in (emp.get("whatsapp"), emp.get("web")) if x]
     contratapa = f"""
 <section class="page dark back">
   <div class="logo">TECNO<span class="d">.</span>BUILD</div><div class="logobar"></div>
   <div class="title">Pedí tu cotización<span class="d">.</span></div>
-  <p class="desc">Precios, plazos de entrega y medidas especiales se definen en cada cotización.</p>
-  <div class="bul" style="margin-top:28px"><div>{e(emp['email'])}</div><div>{e(ciudades)}</div></div>
+  <p class="desc">{e(a.cierre)}</p>
+  <div class="bul" style="margin-top:28px">{''.join(f'<div>{e(x)}</div>' for x in contacto)}<div>{e(ciudades)}</div></div>
   <div class="foot"><div><b>{e(emp['nombre'])}</b> {e(emp['grupo'])}</div><div class="n">{total:02d} / {total:02d}</div></div>
 </section>"""
 
     doc = f"""<!doctype html><html lang="es"><head><meta charset="utf-8"><title>TECNO.BUILD · {e(a.titulo)} · {e(a.edicion)}</title>
-<style>{css}</style></head><body>{portada}{idx}{''.join(paginas_fam)}{contratapa}</body></html>"""
+<style>{css}</style></head><body>{portada}{presentacion}{idx}{''.join(paginas_fam)}{contratapa}</body></html>"""
 
     # ---- control de marca ----
     palabras, cods = prohibidos(carpeta, modelos)
@@ -631,9 +657,21 @@ def main():
     if hallados:
         sys.exit("ERROR control de marca: aparece " + ", ".join(sorted(set(hallados))) + ". No se generó el PDF.")
 
+    def escribir_faltantes():
+        with open(os.path.join(out, "faltantes.md"), "w", encoding="utf-8") as fh:
+            fh.write(f"# Faltantes · {a.salida}\n\n")
+            fh.write("## Fotos que faltan\n" + ("".join(f"- {x}\n" for x in faltan) or "- Ninguna\n"))
+            fh.write("\n## Avisos\n" + ("".join(f"- {x}\n" for x in avisos) or "- Ninguno\n"))
+            fh.write(f"\n## Dudas abiertas con el proveedor ({len(dudas)})\nVer hoja Dudas del Excel maestro.\n")
+
     base = f"TECNOBUILD-{a.salida}"
     ruta_html = os.path.join(out, base + ".html")
     open(ruta_html, "w", encoding="utf-8").write(doc)
+    # No se entrega un catálogo con fotos pendientes (criterio del 10/12/2026).
+    if faltan and not a.borrador:
+        escribir_faltantes()
+        sys.exit(f"ERROR: hay {len(faltan)} foto(s) pendientes (ver {os.path.join(out, 'faltantes.md')}). "
+                 "No se generó el PDF. Para revisar igual, agregá --borrador.")
     ruta_pdf = os.path.join(RAIZ, "ENTREGABLES", base + ".pdf")
     if os.path.exists(CHROME):
         # Chrome a veces sale con código != 0 al cerrarse aunque el PDF quedó bien: se valida el archivo.
@@ -650,13 +688,9 @@ def main():
     else:
         avisos.append("No encontré Google Chrome: abrí el HTML en Chrome e imprimí como PDF (A4, sin márgenes, con gráficos de fondo).")
 
-    with open(os.path.join(out, "faltantes.md"), "w", encoding="utf-8") as fh:
-        fh.write(f"# Faltantes · {a.salida}\n\n")
-        fh.write("## Fotos que faltan\n" + ("".join(f"- {x}\n" for x in faltan) or "- Ninguna\n"))
-        fh.write("\n## Avisos\n" + ("".join(f"- {x}\n" for x in avisos) or "- Ninguno\n"))
-        fh.write(f"\n## Dudas abiertas con el proveedor ({len(dudas)})\nVer hoja Dudas del Excel maestro.\n")
-    print(f"OK {ruta_pdf if os.path.exists(ruta_pdf) else ruta_html}")
-    print(f"   páginas: {total} · familias: {len(orden)} · modelos: {len(modelos)}")
+    escribir_faltantes()
+    print(f"OK {ruta_pdf if os.path.exists(ruta_pdf) else ruta_html}" + (" (BORRADOR: tiene fotos pendientes)" if faltan else ""))
+    print(f"   páginas: {total} · familias: {len(orden)} · modelos en el PDF: {n_visibles} de {len(modelos)} activos")
     print(f"   fotos faltantes: {len(faltan)} · avisos: {len(avisos)} · dudas abiertas: {len(dudas)}")
 
 

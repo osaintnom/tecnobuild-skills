@@ -1,12 +1,13 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "fuente_del_manual": "TECNO.BUILD Manual de marca v2.0 · noviembre 2026",
   "empresa": {
     "nombre": "TECNO.BUILD",
     "grupo": "by Eurotechnologie Group",
     "email": "facundo@tecno.build",
+    "web": "tecno.build",
+    "whatsapp": "",
     "ciudades": [
-      "Shenzhen",
       "Hong Kong",
       "Miami",
       "Buenos Aires"
@@ -14,7 +15,19 @@
     "firmante": {
       "nombre": "Facundo",
       "rol": "Venta e instalación · AMBA"
-    }
+    },
+    "presentacion": [
+      "Importamos terminaciones de obra directo de fábrica, con un solo responsable desde la compra hasta tu obra.",
+      "Seleccionamos fábricas en Asia. Las visitamos y probamos muestras antes de comprar en volumen.",
+      "El producto viaja directo de la fábrica a la Argentina.",
+      "La instalación es opcional. Si la sumás, la hacen especialistas en el AMBA.",
+      "Nos respalda Eurotechnologie Group, que hace más de veinte años importa productos de computación."
+    ],
+    "oficinas": [
+      "Hong Kong · búsqueda de fábricas",
+      "Miami · administración",
+      "Buenos Aires · venta e instalación"
+    ]
   },
   "colores": {
     "carbon": "#1C1C1C",
