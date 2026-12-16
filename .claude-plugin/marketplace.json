@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Skills y procesos estándar de TECNO.BUILD para Claude Code",
-    "version": "0.5.0"
+    "version": "0.6.0"
   },
   "plugins": [
     {
@@ -18,8 +18,8 @@
     {
       "name": "cotizaciones",
       "source": "./plugins/cotizaciones",
-      "description": "Plantilla, cotización de fábrica → Excel modelo y Excel → PDF para el cliente, con la marca TECNO.BUILD",
-      "version": "2.1.1",
+      "description": "Circuito de cotizaciones: pedido de cotización a la fábrica (cliente → proveedor), cotización de fábrica → Excel modelo y Excel → PDF para el cliente, con la marca TECNO.BUILD",
+      "version": "2.2.0",
       "category": "ventas"
     },
     {

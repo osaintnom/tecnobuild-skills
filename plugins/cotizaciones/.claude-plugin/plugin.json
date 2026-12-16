@@ -1,7 +1,7 @@
 {
   "name": "cotizaciones",
-  "version": "2.1.1",
-  "description": "Circuito de cotizaciones TECNO.BUILD: plantilla, cotización de fábrica → Excel modelo, Excel → PDF para el cliente.",
+  "version": "2.2.0",
+  "description": "Circuito de cotizaciones TECNO.BUILD: pedido de cotización a la fábrica (cliente → proveedor), plantilla, cotización de fábrica → Excel modelo, Excel → PDF para el cliente.",
   "author": {
     "name": "TECNO.BUILD"
   }
