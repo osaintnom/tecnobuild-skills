@@ -1,6 +1,6 @@
 # proveedor-a-costo · Etapa 2: costo puesto en obra
 
-> **En armado.** Esta carpeta todavía no es una skill: no tiene `SKILL.md`, así que Claude no la carga. Este archivo junta lo que definimos hasta ahora (16/12/2026) para que cualquiera pueda seguir trabajando.
+> **Primera versión de la skill (16/12/2026).** Ya tiene `SKILL.md`: costeo de varios proveedores y posiciones arancelarias en un mismo despacho, NCM buscada por Claude y Excel con fórmulas vivas. Este archivo guarda el contexto y lo que sigue pendiente.
 
 ## Dónde encaja
 
@@ -9,7 +9,7 @@ El circuito de cotización tiene tres etapas:
 | # | Etapa | Skill | Estado |
 |---|---|---|---|
 | 1 | Pedido a la fábrica | `cliente-a-proveedor` | ✅ hecha |
-| 2 | **Costo puesto en obra** | **`proveedor-a-costo`** | 🚧 en armado |
+| 2 | **Costo landeado (costo local)** | **`proveedor-a-costo`** | ✅ v1 |
 | 3 | Cotización al cliente | `costo-a-cliente` | 🚧 en armado |
 
 Ya no hay una etapa de relevamiento aparte. Cada etapa pregunta en su propio cuestionario lo que necesita. A esta le toca preguntar dónde queda la obra.
@@ -59,7 +59,18 @@ Los precios de ese caso no están en el repo (regla 4 de `CONTRIBUIR.md`).
 - **Cuestionario obligatorio antes de calcular**, igual que en `cliente-a-proveedor`.
 - **Nada sensible en el repo:** ni costos reales, ni nombres de fábricas, ni datos de clientes.
 
-## A definir (cuestionario pendiente)
+## Decidido (16/12/2026)
+
+- **Estructura:** la del costeador que ya usa el equipo. Datos del despacho (flete aéreo o marítimo, seguro, gastos en origen y destino, percepciones, tipo de cambio), productos con su NCM y resumen con landed neto, landed con IVA y desembolso.
+- **Varios proveedores y varias NCM en un mismo despacho.** Cada producto tiene sus propios derechos, estadística, IVA e IVA adicional.
+- **NCM:** la busca Claude en internet y queda "a confirmar" hasta que la valida el despachante.
+- **Un solo FOB y una sola cantidad por producto,** los de la factura comercial. No hay valores "declarados" distintos de los reales.
+- **IVA:** crédito, no costo. **Percepciones de Ganancias e IIBB:** crédito por defecto, con la opción de sumarlas al costo.
+- **Prorrateo:** por % de FOB.
+- **Moneda:** USD, con conversión a pesos (tributos al TC oficial, el resto al TC de pago).
+- **Salida:** Excel interno con fórmulas vivas, lista de faltantes y resumen en el chat que se actualiza con cada cambio.
+
+## A definir (siguiente versión)
 
 1. **¿Hay una planilla de costeo que ya usen?** Si existe, se sigue tal cual.
 2. **¿Qué gastos entran entre el FOB y la obra?** Flete internacional, seguro, derechos, tasa de estadística, despachante, puerto y terminal, flete a obra, costos bancarios. ¿De dónde sale cada valor?

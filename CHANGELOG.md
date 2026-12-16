@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.7.0 · 16/12/2026
+
+- `cotizaciones` 2.3.0: nueva skill `proveedor-a-costo` (costo landeado o costo local de la importación). Detalle en `plugins/cotizaciones/CHANGELOG.md`.
+
 ## 0.6.0 · 16/12/2026
 
 - `cotizaciones` 2.2.0: nueva skill `cliente-a-proveedor` (pedido de cotización a la fábrica). Detalle en `plugins/cotizaciones/CHANGELOG.md`.

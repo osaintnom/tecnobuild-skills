@@ -9,7 +9,7 @@ El circuito de cotización tiene tres etapas:
 | # | Etapa | Skill | Estado |
 |---|---|---|---|
 | 1 | Pedido a la fábrica | `cliente-a-proveedor` | ✅ hecha |
-| 2 | Costo puesto en obra | `proveedor-a-costo` | 🚧 en armado |
+| 2 | Costo landeado (costo local) | `proveedor-a-costo` | ✅ v1 |
 | 3 | **Cotización al cliente** | **`costo-a-cliente`** | 🚧 en armado |
 
 Ya no hay una etapa de relevamiento aparte. Cada etapa pregunta en su propio cuestionario lo que necesita. A esta le toca preguntar el cliente, la obra, el contacto y la forma de pago que pretende.

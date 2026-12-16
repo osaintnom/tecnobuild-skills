@@ -9,7 +9,7 @@ El lugar donde vive cómo trabajamos en TECNO.BUILD. Cada proceso está escrito 
 | Plugin | Qué hace | Estado |
 |---|---|---|
 | `tecnobuild-base` | Qué es la empresa, qué se puede afirmar y qué no, voz, marca y códigos TB. Lo usan todas las demás. | ✅ v0.1.2 |
-| `cotizaciones` | Pedido de cotización a la fábrica (cliente → proveedor); plantilla, cotización de fábrica → Excel → PDF para el cliente | ✅ v2.2.0 |
+| `cotizaciones` | Pedido de cotización a la fábrica (cliente → proveedor); costo landeado de la importación; plantilla, cotización de fábrica → Excel → PDF para el cliente | ✅ v2.3.0 |
 | `catalogos` | Catálogo de proveedor → catálogo TECNO.BUILD (PDF + Figma) y maestro de modelos | ✅ v1.0.0 |
 | `aportar` | Sumar lo que aprendiste al repo sin saber git | 🔜 |
 
