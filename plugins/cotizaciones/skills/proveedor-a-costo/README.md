@@ -1,6 +1,6 @@
 # proveedor-a-costo · Etapa 2: costo puesto en obra
 
-> **Primera versión de la skill (16/12/2026).** Ya tiene `SKILL.md`: costeo de varios proveedores y posiciones arancelarias en un mismo despacho, NCM buscada por Claude y Excel con fórmulas vivas. Este archivo guarda el contexto y lo que sigue pendiente.
+> **Primera versión de la skill (16/12/2026).** Ya tiene `SKILL.md`: costeo de varios proveedores y posiciones arancelarias en un mismo despacho, NCM buscada por Claude y página HTML que se recalcula sola. Este archivo guarda el contexto y lo que sigue pendiente.
 
 ## Dónde encaja
 
@@ -68,27 +68,14 @@ Los precios de ese caso no están en el repo (regla 4 de `CONTRIBUIR.md`).
 - **IVA:** crédito, no costo. **Percepciones de Ganancias e IIBB:** crédito por defecto, con la opción de sumarlas al costo.
 - **Prorrateo:** por % de FOB.
 - **Moneda:** USD, con conversión a pesos (tributos al TC oficial, el resto al TC de pago).
-- **Salida:** Excel interno con fórmulas vivas, lista de faltantes y resumen en el chat que se actualiza con cada cambio.
+- **Salida:** página HTML interna que se recalcula sola (no Excel), lista de faltantes y resumen en el chat que se actualiza con cada cambio.
 
 ## A definir (siguiente versión)
 
-1. **¿Hay una planilla de costeo que ya usen?** Si existe, se sigue tal cual.
-2. **¿Qué gastos entran entre el FOB y la obra?** Flete internacional, seguro, derechos, tasa de estadística, despachante, puerto y terminal, flete a obra, costos bancarios. ¿De dónde sale cada valor?
-3. **IVA y percepciones de importación:** ¿son costo o crédito que se recupera?
-4. **Prorrateo de los gastos comunes** (flete, despachante): ¿por valor FOB, por CBM, por m² u otro criterio?
-5. **Opciones de la fábrica:** ¿se costean todas?
-6. **CBM faltante:** ¿se estima y se marca, o se frena y se pide a la fábrica?
-7. **Moneda del costo:** ¿USD, ARS o las dos? ¿Qué tipo de cambio se usa?
-8. **Archivo de salida:** ¿un Excel interno con el costo por producto, por unidad y por m²?
-
-## Qué se puede reusar
-
-En la skill actual `cotizaciones-tecnobuild`, el camino B ya pasa la cotización de la fábrica a un Excel. Sirven como punto de partida:
-
-- `scripts/leer_proveedor.py` y `references/proveedor-esquema.md`: leen el documento y lo pasan a una estructura.
-- `scripts/armar_excel.py`.
-- `references/glosario.md`: términos en inglés de las fábricas.
-
-## Para convertirla en skill
-
-Copiar `plantillas/nueva-skill/SKILL.md` en esta carpeta y completarlo. Después, subir la versión del plugin en `plugin.json` y en `.claude-plugin/marketplace.json`, y anotar el cambio en los dos `CHANGELOG.md`.
+1. **Base de las percepciones:** la skill usa CIF + derechos + estadística (la base del IVA). El costeador anterior usaba el CIF. Confirmar con el despachante.
+2. **Prorrateo del flete:** hoy es por % de FOB. ¿Conviene por CBM cuando hay productos livianos y voluminosos en el mismo contenedor?
+3. **Gastos de origen:** ¿el THC u otros ya vienen dentro del FOB o del flete? Evitar cargarlos dos veces.
+4. **Costos bancarios** (transferencia al exterior): ¿se suman como gasto del despacho?
+5. **Opciones de la fábrica:** si cotiza dos variantes, ¿un costeo por opción?
+6. **CBM faltante:** hoy queda en faltantes y el flete no se calcula. ¿Se estima a partir de medidas y cantidades?
+7. **Paso a la etapa 3:** qué datos del costeo lee `costo-a-cliente`.

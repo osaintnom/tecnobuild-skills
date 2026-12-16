@@ -1,6 +1,6 @@
 # Cómo se calcula el costeo
 
-Mismas fórmulas en el Excel y en el resumen del chat (`calcular()` en `scripts/armar_costeo.py`). Si cambia una, se cambian las dos.
+Mismas fórmulas en la página (`calcular()` en `assets/costeo.html`) y en el resumen del chat (`calcular()` en `scripts/armar_costeo.py`). Si cambia una, se cambian las dos.
 
 ## Por producto
 

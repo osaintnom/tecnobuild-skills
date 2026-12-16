@@ -1,6 +1,6 @@
 # Formato de `costeo.json`
 
-Va en la carpeta de trabajo de cada operación, nunca en este repo. Los porcentajes se escriben como número (`3` = 3 %). Los importes, en USD. Acepta `"85,50"` o `85.5`. Un valor que falta va como `null` y aparece en la lista de faltantes.
+Va en la carpeta de trabajo de cada operación, nunca en este repo. Los porcentajes se escriben como número (`3` = 3 %). Los importes, en USD. Acepta `"85,50"`, `85.5` o `"1.200"` (mil doscientos). Un valor que falta va como `null` y aparece en la lista de faltantes.
 
 ```json
 {

@@ -4,79 +4,26 @@ Uso: python3 armar_costeo.py costeo.json [--salida CARPETA]
 
 Entrada: JSON con el formato de references/esquema.md.
 Salida:
-  Costeo-{referencia}.xlsx   Excel con fórmulas vivas: si cambiás un valor, se recalcula todo.
+  Costeo-{referencia}.html   página que se recalcula sola al cambiar cualquier valor.
   Costeo-{referencia}-faltantes.md   lo que falta o está sin confirmar.
-Además imprime el resumen (el mismo que calcula el Excel) para mostrarlo en el chat.
+Además imprime el resumen (el mismo que calcula la página) para mostrarlo en el chat.
 
 Un solo juego de valores por producto: FOB y cantidad de la factura comercial.
 Sobre ese valor se calcula el valor en aduana (CIF), los tributos y el costo.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
 import sys
 
-from openpyxl import Workbook
-from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
-from openpyxl.utils import get_column_letter
-from openpyxl.worksheet.datavalidation import DataValidation
+AQUI = os.path.dirname(os.path.abspath(__file__))
 
-CARBON, NARANJA, HUESO, GRIS = "1C1C1C", "D16B21", "FAFAF5", "ADADA8"
-F_TITULO = Font(name="Arial", bold=True, size=14, color=CARBON)
-F_SECCION = Font(name="Arial", bold=True, size=10, color="FFFFFF")
-F_LABEL = Font(name="Arial", size=10, color=CARBON)
-F_NOTA = Font(name="Arial", size=8, italic=True, color="6B6B66")
-F_TOTAL = Font(name="Arial", bold=True, size=11, color=CARBON)
-FILL_SECCION = PatternFill("solid", fgColor=CARBON)
-FILL_INPUT = PatternFill("solid", fgColor="FFFFFF")
-FILL_FORMULA = PatternFill("solid", fgColor="F1F0E8")
-FILL_CLAVE = PatternFill("solid", fgColor="FBE3D0")
-FILL_FALTA = PatternFill("solid", fgColor="FFF2B3")
-BORDE = Border(*(Side(style="thin", color="DCDAD1"),) * 4)
-USD = '#,##0.00 "USD"'
-ARS = '#,##0 "ARS"'
-PCT = "0.00%"
-NUM = "#,##0.00"
-
-# Filas fijas de la hoja Costeo (las fórmulas de Productos apuntan acá).
-P = {
-    "referencia": 3, "fecha": 4,
-    "flete_tipo": 7, "flete_cantidad": 8, "flete_tarifa": 9, "flete_informado": 10, "flete": 11,
-    "seguro_pct": 12,
-    "armado_carga": 15, "guia": 16, "thc": 17, "origen": 18,
-    "tca": 21, "documentos": 22, "gastos_locales": 23, "honorarios_despachante": 24,
-    "flete_interno": 25, "destino": 26,
-    "ganancias_pct": 29, "iibb_pct": 30, "sumar_ganancias": 31, "sumar_iibb": 32,
-    "tc_oficial": 35, "tc_pago": 36, "tc_pago_efectivo": 37,
-}
 GASTOS_ORIGEN = [("armado_carga", "Armado de carga"), ("guia", "Guía / BL"), ("thc", "THC origen")]
 GASTOS_DESTINO = [("tca", "TCA / terminal"), ("documentos", "Documentos"),
                   ("gastos_locales", "Gastos locales"), ("honorarios_despachante", "Honorarios despachante"),
                   ("flete_interno", "Flete interno a obra")]
-
-# Columnas de la hoja Productos.
-COLS = [
-    ("proveedor", "Proveedor", 18, "in"), ("producto", "Producto", 28, "in"), ("sku", "SKU / código", 14, "in"),
-    ("ncm", "Posición NCM", 15, "in"), ("ncm_estado", "Estado NCM", 12, "in"), ("ncm_fuente", "Fuente NCM", 22, "in"),
-    ("cantidad", "Cant.", 9, "in"), ("unidad", "Unidad", 8, "in"), ("m2_por_unidad", "m² por unidad", 10, "in"),
-    ("fob_unit", "FOB unit.", 12, "in"), ("fob", "FOB total", 13, "f"), ("pct_fob", "% FOB", 8, "f"),
-    ("flete", "Flete prorr.", 12, "f"), ("seguro", "Seguro", 11, "f"), ("cif", "CIF (valor en aduana)", 14, "f"),
-    ("derechos_pct", "Derechos %", 10, "in"), ("derechos", "Derechos", 12, "f"),
-    ("estadistica_pct", "Estadística %", 10, "in"), ("estadistica", "Estadística", 12, "f"),
-    ("base_iva", "Base IVA", 13, "f"),
-    ("iva_pct", "IVA %", 8, "in"), ("iva", "IVA", 12, "f"),
-    ("iva_adicional_pct", "IVA adic. %", 9, "in"), ("iva_adicional", "IVA adicional", 12, "f"),
-    ("ganancias", "Percep. Ganancias", 12, "f"), ("iibb", "Percep. IIBB", 12, "f"),
-    ("gastos", "Gastos orig.+dest. prorr.", 13, "f"),
-    ("landed", "Landed neto total", 14, "f"), ("landed_unit", "Landed neto unit.", 13, "f"),
-    ("landed_iva_unit", "Landed c/IVA unit.", 13, "f"), ("landed_m2", "Landed neto por m²", 13, "f"),
-    ("landed_ars", "Landed neto total ARS", 15, "f"), ("landed_ars_unit", "Costo unit. en ARS", 14, "f"), ("landed_usd_efectivo_unit", "Costo unit. USD efectivo", 14, "f"),
-]
-C = {k: get_column_letter(i + 1) for i, (k, *_r) in enumerate(COLS)}
-FILA_ENCABEZADO = 4
-PCT_COLS = {"derechos_pct", "estadistica_pct", "iva_pct", "iva_adicional_pct"}
-
 
 def num(v):
     """Acepta 1234.5, "1234.5", "1.234,5" o "0,5"."""
@@ -84,7 +31,9 @@ def num(v):
         return None
     if isinstance(v, (int, float)):
         return float(v)
-    t = str(v).strip()
+    t = str(v).strip().replace(" ", "")
+    if re.fullmatch(r"[1-9]\d{0,2}(\.\d{3})+", t):  # 1.200 = mil doscientos
+        t = t.replace(".", "")
     if "," in t:
         t = t.replace(".", "").replace(",", ".")
     return float(t)
@@ -95,7 +44,7 @@ def pct(v):
     return None if n is None else n / 100
 
 
-# ---------- cálculo en Python (espejo exacto de las fórmulas del Excel) ----------
+# ---------- cálculo en Python (espejo exacto de calcular() en assets/costeo.html) ----------
 
 def calcular(d):
     fl = d.get("flete", {})
@@ -182,229 +131,16 @@ def faltantes(d):
     return out
 
 
-# ---------- Excel ----------
+# ---------- HTML ----------
 
-def celda(ws, ref, valor=None, fmt=None, fill=None, font=F_LABEL, borde=True):
-    c = ws[ref]
-    if valor is not None:
-        c.value = valor
-    if fmt:
-        c.number_format = fmt
-    if fill:
-        c.fill = fill
-    c.font = font
-    if borde:
-        c.border = BORDE
-    return c
-
-
-def seccion(ws, fila, texto, col1="A", col2="C"):
-    ws.merge_cells(f"{col1}{fila}:{col2}{fila}")
-    c = ws[f"{col1}{fila}"]
-    c.value, c.font, c.fill = texto, F_SECCION, FILL_SECCION
-    c.alignment = Alignment(indent=1)
-
-
-def dato(ws, clave, label, valor, fmt=None, nota=None, formula=False):
-    f = P[clave]
-    celda(ws, f"A{f}", label)
-    falta = valor in (None, "") and not formula
-    celda(ws, f"B{f}", valor, fmt, FILL_FORMULA if formula else (FILL_FALTA if falta else FILL_INPUT))
-    if nota:
-        celda(ws, f"C{f}", nota, font=F_NOTA)
-
-
-def hoja_costeo(wb, d, ultima):
-    ws = wb.active
-    ws.title = "Costeo"
-    ws.sheet_view.showGridLines = False
-    for col, w in zip("ABCDEFG", (30, 18, 40, 3, 30, 18, 18)):
-        ws.column_dimensions[col].width = w
-    ws["A1"].value, ws["A1"].font = "COSTEO DE IMPORTACIÓN · TECNO.BUILD", F_TITULO
-    ws["E1"].value, ws["E1"].font = "Uso interno. No se comparte con clientes.", F_NOTA
-    ws["A2"].value, ws["A2"].font = ("Blanco = dato que cargás · amarillo = falta · gris = fórmula. "
-                                     "Todo en USD salvo el tipo de cambio."), F_NOTA
-    dato(ws, "referencia", "Referencia / OP", d.get("referencia"))
-    dato(ws, "fecha", "Fecha", d.get("fecha"))
-
-    fl = d.get("flete", {})
-    seccion(ws, 6, "FLETE INTERNACIONAL Y SEGURO")
-    tipo = {"aereo": "Aéreo", "aéreo": "Aéreo"}.get((fl.get("tipo") or "").lower(), "Marítimo")
-    dato(ws, "flete_tipo", "Tipo de carga", tipo, nota="Marítimo: USD por m³ · Aéreo: USD por kg")
-    dv = DataValidation(type="list", formula1='"Marítimo,Aéreo"', allow_blank=False)
-    ws.add_data_validation(dv)
-    dv.add(f"B{P['flete_tipo']}")
-    dato(ws, "flete_cantidad", "Cantidad (m³ o kg)", num(fl.get("cantidad")), NUM, "CBM o peso del forwarder")
-    dato(ws, "flete_tarifa", "Tarifa (USD por m³ o kg)", num(fl.get("tarifa")), USD)
-    celda(ws, f"A{P['flete_informado']}", "Flete total informado (opcional)")
-    celda(ws, f"B{P['flete_informado']}", num(fl.get("total")), USD, FILL_INPUT)
-    celda(ws, f"C{P['flete_informado']}", "Si el forwarder da un total, va acá y reemplaza cantidad × tarifa", font=F_NOTA)
-    b = lambda k: f"$B${P[k]}"  # noqa: E731
-    dato(ws, "flete", "Flete internacional", f'=IF({b("flete_informado")}<>"",{b("flete_informado")},'
-                                               f'N({b("flete_cantidad")})*N({b("flete_tarifa")}))', USD, formula=True)
-    dato(ws, "seguro_pct", "Seguro (% sobre FOB)", pct(d.get("seguro_pct")), PCT)
-
-    seccion(ws, 14, "GASTOS EN ORIGEN (USD)")
-    for k, nombre in GASTOS_ORIGEN:
-        dato(ws, k, nombre, num(d.get("gastos_origen", {}).get(k)), USD)
-    dato(ws, "origen", "Total origen", f"=SUM(B{P['armado_carga']}:B{P['thc']})", USD, formula=True)
-
-    seccion(ws, 20, "GASTOS EN DESTINO (USD)")
-    for k, nombre in GASTOS_DESTINO:
-        dato(ws, k, nombre, num(d.get("gastos_destino", {}).get(k)), USD)
-    dato(ws, "destino", "Total destino", f"=SUM(B{P['tca']}:B{P['flete_interno']})", USD, formula=True)
-
-    per = d.get("percepciones", {})
-    seccion(ws, 28, "PERCEPCIONES (sobre la base del IVA)")
-    dato(ws, "ganancias_pct", "Percepción de Ganancias %", pct(per.get("ganancias_pct")), PCT, "La confirma el despachante")
-    dato(ws, "iibb_pct", "Percepción de IIBB %", pct(per.get("iibb_pct")), PCT, "La confirma el despachante")
-    si_no = DataValidation(type="list", formula1='"Sí,No"', allow_blank=False)
-    ws.add_data_validation(si_no)
-    for k, nombre, v in (("sumar_ganancias", "Sumar Ganancias al costo", per.get("sumar_ganancias_al_costo")),
-                         ("sumar_iibb", "Sumar IIBB al costo", per.get("sumar_iibb_al_costo"))):
-        dato(ws, k, nombre, "Sí" if v else "No", nota="No = se recupera como crédito fiscal")
-        si_no.add(f"B{P[k]}")
-
-    tc = d.get("tipo_cambio", {})
-    seccion(ws, 34, "TIPO DE CAMBIO (ARS por USD)")
-    dato(ws, "tc_oficial", "TC oficial", num(tc.get("oficial")), NUM, "Con este se pagan los tributos en aduana")
-    celda(ws, f"A{P['tc_pago']}", "TC al que se compran los dólares")
-    celda(ws, f"B{P['tc_pago']}", num(tc.get("pago")), NUM, FILL_INPUT)
-    celda(ws, f"C{P['tc_pago']}", "Vacío = igual al oficial", font=F_NOTA)
-    dato(ws, "tc_pago_efectivo", "TC de pago usado", f'=IF({b("tc_pago")}<>"",{b("tc_pago")},{b("tc_oficial")})',
-         NUM, formula=True)
-
-    # Resumen (como el panel lateral del costeador)
-    pr = lambda k: f"Productos!${C[k]}${FILA_ENCABEZADO + 1}:${C[k]}${ultima}"  # noqa: E731
-    s = lambda k: f"SUM({pr(k)})"  # noqa: E731
-    r = 3
-    seccion(ws, r, "RESUMEN DEL DESPACHO", "E", "F")
-    filas = [
-        ("FOB total", f"={s('fob')}", None),
-        ("Flete internacional", f"={b('flete')}", None),
-        ("Seguro", f"={s('seguro')}", None),
-        ("CIF · valor en aduana", f"={s('cif')}", FILL_CLAVE),
-        None,
-        ("Derechos de importación", f"={s('derechos')}", None),
-        ("Tasa de estadística", f"={s('estadistica')}", None),
-        ("IVA", f"={s('iva')}", None),
-        ("IVA adicional", f"={s('iva_adicional')}", None),
-        ("Percepción Ganancias", f"={s('ganancias')}", None),
-        ("Percepción IIBB", f"={s('iibb')}", None),
-        None,
-        ("Gastos en origen", f"={b('origen')}", None),
-        ("Gastos en destino", f"={b('destino')}", None),
-        None,
-        ("LANDED NETO TOTAL (sin IVA)", f"={s('landed')}", FILL_CLAVE),
-        ("LANDED TOTAL c/ IVA", f"={s('landed')}+{s('iva')}+{s('iva_adicional')}", FILL_CLAVE),
-        ("DESEMBOLSO TOTAL", None, FILL_CLAVE),
-        None,
-        ("Productos en el despacho", f'=COUNTIF({pr("cantidad")},">0")', None),
-    ]
-    ref = {}
-    for item in filas:
-        r += 1
-        if item is None:
-            continue
-        label, formula, fill = item
-        ref[label] = f"$F${r}"
-        if label == "DESEMBOLSO TOTAL":
-            formula = (f'={ref["LANDED TOTAL c/ IVA"]}+IF({b("sumar_ganancias")}="Sí",0,{ref["Percepción Ganancias"]})'
-                       f'+IF({b("sumar_iibb")}="Sí",0,{ref["Percepción IIBB"]})')
-        bold = fill is not None
-        celda(ws, f"E{r}", label, font=F_TOTAL if bold else F_LABEL)
-        celda(ws, f"F{r}", formula, "0" if label.startswith("Productos") else USD, fill or FILL_FORMULA,
-              F_TOTAL if bold else F_LABEL)
-    r += 1
-    celda(ws, f"E{r}", "Desembolso = todo lo que sale de caja, incluidos IVA y percepciones que después se recuperan.",
-          font=F_NOTA, borde=False)
-    r += 2
-    seccion(ws, r, "EN PESOS", "E", "F")
-    r += 1
-    celda(ws, f"E{r}", "Landed neto en ARS")
-    celda(ws, f"F{r}", f'=IF({b("tc_oficial")}="","",SUM({pr("landed_ars")}))', ARS, FILL_FORMULA)
-    ars_ref = f"F{r}"
-    r += 1
-    celda(ws, f"E{r}", "Landed neto en USD efectivo")
-    celda(ws, f"F{r}", f'=IF({b("tc_oficial")}="","",{ars_ref}/{b("tc_pago_efectivo")})', USD, FILL_FORMULA)
-    r += 1
-    celda(ws, f"E{r}", "Tributos en pesos al TC oficial; el resto, al TC de pago.", font=F_NOTA, borde=False)
-    ws.freeze_panes = "A3"
-
-
-def hoja_productos(wb, d, ultima):
-    ws = wb.create_sheet("Productos")
-    ws.sheet_view.showGridLines = False
-    ws["A1"].value, ws["A1"].font = "PRODUCTOS DEL DESPACHO", F_TITULO
-    ws["A2"].value, ws["A2"].font = ("Una fila por producto. Los gastos comunes se prorratean por % de FOB. "
-                                     "Porcentajes de cada NCM: buscados por Claude, a confirmar con el despachante."), F_NOTA
-    for i, (k, titulo, ancho, tipo) in enumerate(COLS, 1):
-        col = get_column_letter(i)
-        ws.column_dimensions[col].width = ancho
-        c = ws.cell(FILA_ENCABEZADO, i, titulo)
-        c.font = F_SECCION
-        c.fill = PatternFill("solid", fgColor=NARANJA if k in ("landed", "landed_unit", "landed_iva_unit") else CARBON)
-        c.alignment = Alignment(wrap_text=True, vertical="center", horizontal="center")
-    ws.row_dimensions[FILA_ENCABEZADO].height = 32
-
-    cp = lambda k: f"Costeo!$B${P[k]}"  # noqa: E731
-    rango = lambda k: f"${C[k]}${FILA_ENCABEZADO + 1}:${C[k]}${ultima}"  # noqa: E731
-    prods = d.get("productos", [])
-    for fila in range(FILA_ENCABEZADO + 1, ultima + 1):
-        p = prods[fila - FILA_ENCABEZADO - 1] if fila - FILA_ENCABEZADO - 1 < len(prods) else {}
-        x = lambda k: f"{C[k]}{fila}"  # noqa: E731
-        vacio = f'IF(N({x("cantidad")})=0,"",'
-        trib = (f'({x("derechos")}+{x("estadistica")}+IF({cp("sumar_ganancias")}="Sí",{x("ganancias")},0)'
-                f'+IF({cp("sumar_iibb")}="Sí",{x("iibb")},0))')
-        f = {
-            "fob": f'={vacio}{x("cantidad")}*N({x("fob_unit")}))',
-            "pct_fob": f'={vacio}IF(SUM({rango("fob")})=0,0,{x("fob")}/SUM({rango("fob")})))',
-            "flete": f'={vacio}{x("pct_fob")}*{cp("flete")})',
-            "seguro": f'={vacio}{x("fob")}*N({cp("seguro_pct")}))',
-            "cif": f'={vacio}{x("fob")}+{x("flete")}+{x("seguro")})',
-            "derechos": f'={vacio}{x("cif")}*N({x("derechos_pct")}))',
-            "estadistica": f'={vacio}{x("cif")}*N({x("estadistica_pct")}))',
-            "base_iva": f'={vacio}{x("cif")}+{x("derechos")}+{x("estadistica")})',
-            "iva": f'={vacio}{x("base_iva")}*N({x("iva_pct")}))',
-            "iva_adicional": f'={vacio}{x("base_iva")}*N({x("iva_adicional_pct")}))',
-            "ganancias": f'={vacio}{x("base_iva")}*N({cp("ganancias_pct")}))',
-            "iibb": f'={vacio}{x("base_iva")}*N({cp("iibb_pct")}))',
-            "gastos": f'={vacio}{x("pct_fob")}*({cp("origen")}+{cp("destino")}))',
-            "landed": (f'={vacio}{x("fob")}+{x("flete")}+{x("seguro")}+{x("derechos")}+{x("estadistica")}+{x("gastos")}'
-                       f'+IF({cp("sumar_ganancias")}="Sí",{x("ganancias")},0)+IF({cp("sumar_iibb")}="Sí",{x("iibb")},0))'),
-            "landed_unit": f'={vacio}{x("landed")}/{x("cantidad")})',
-            "landed_iva_unit": f'={vacio}({x("landed")}+{x("iva")}+{x("iva_adicional")})/{x("cantidad")})',
-            "landed_m2": f'=IF(OR(N({x("cantidad")})=0,N({x("m2_por_unidad")})=0),"",'
-                         f'{x("landed")}/({x("cantidad")}*{x("m2_por_unidad")}))',
-            "landed_ars": (f'=IF(OR(N({x("cantidad")})=0,{cp("tc_oficial")}=""),"",'
-                           f'({x("landed")}-{trib})*{cp("tc_pago_efectivo")}+{trib}*{cp("tc_oficial")})'),
-            "landed_ars_unit": f'=IF({x("landed_ars")}="","",{x("landed_ars")}/{x("cantidad")})',
-            "landed_usd_efectivo_unit": f'=IF({x("landed_ars_unit")}="","",{x("landed_ars_unit")}/{cp("tc_pago_efectivo")})',
-        }
-        for i, (k, _t, _w, tipo) in enumerate(COLS, 1):
-            c = ws.cell(fila, i)
-            c.border, c.font = BORDE, F_LABEL
-            if tipo == "in":
-                v = p.get(k)
-                if k in PCT_COLS:
-                    v = pct(v)
-                elif k in ("cantidad", "fob_unit", "m2_por_unidad"):
-                    v = num(v)
-                c.value = v
-                c.fill = FILL_FALTA if (p and v in (None, "") and k in PCT_COLS | {"ncm", "fob_unit"}) else FILL_INPUT
-            else:
-                c.value = f[k]
-                c.fill = FILL_CLAVE if k in ("landed", "landed_unit", "landed_iva_unit") else FILL_FORMULA
-            c.number_format = (PCT if k in PCT_COLS or k == "pct_fob" else ARS if k in ("landed_ars", "landed_ars_unit")
-                               else NUM if k in ("cantidad", "m2_por_unidad") else "@" if k in ("ncm", "sku")
-                               else USD if tipo == "f" or k == "fob_unit" else "General")
-    t = ultima + 1
-    ws.cell(t, 1, "TOTAL").font = F_TOTAL
-    for k in ("fob", "flete", "seguro", "cif", "derechos", "estadistica", "base_iva", "iva", "iva_adicional",
-              "ganancias", "iibb", "gastos", "landed"):
-        c = ws[f"{C[k]}{t}"]
-        c.value, c.number_format, c.font, c.fill, c.border = f"=SUM({rango(k)})", USD, F_TOTAL, FILL_CLAVE, BORDE
-    ws.freeze_panes = ws[f"C{FILA_ENCABEZADO + 1}"]
+def armar_html(d):
+    with open(os.path.join(AQUI, "..", "assets", "costeo.html"), encoding="utf-8") as fh:
+        plantilla = fh.read()
+    datos = dict(d)
+    # La página guarda los cambios en el navegador; un costeo regenerado arranca de cero.
+    datos["_id"] = hashlib.sha1(json.dumps(d, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
+    js = json.dumps(datos, ensure_ascii=False).replace("</", "<\\/")
+    return plantilla.replace("/*DATOS*/", js)
 
 
 def nombre_archivo(s):
@@ -428,12 +164,9 @@ def main():
                 sys.exit(f"El campo {k!r} no se usa: el costeo lleva un solo FOB y una sola cantidad, "
                          "los de la factura comercial.")
     os.makedirs(a.salida, exist_ok=True)
-    ultima = FILA_ENCABEZADO + max(len(d.get("productos", [])) + 20, 30)
-    wb = Workbook()
-    hoja_costeo(wb, d, ultima)
-    hoja_productos(wb, d, ultima)
     base = os.path.join(a.salida, f"Costeo-{nombre_archivo(d.get('referencia'))}")
-    wb.save(base + ".xlsx")
+    with open(base + ".html", "w", encoding="utf-8") as fh:
+        fh.write(armar_html(d))
 
     t, filas = calcular(d)
     falta = faltantes(d)
@@ -442,7 +175,7 @@ def main():
         fh.write("\n".join(f"- {x}" for x in falta) if falta else "Nada pendiente.")
         fh.write("\n")
 
-    print(f"Excel: {base}.xlsx")
+    print(f"Página: {base}.html")
     print(f"Faltantes: {base}-faltantes.md ({len(falta)})")
     print("\nRESUMEN")
     for label, k in (("FOB total", "fob"), ("Flete internacional", "flete"), ("Seguro", "seguro"),

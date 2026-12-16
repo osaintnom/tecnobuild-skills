@@ -1,13 +1,13 @@
 ---
 name: proveedor-a-costo
-description: Calcula el costo landeado (costo local, costo puesto en obra) de una importación de TECNO.BUILD. En un mismo despacho entran productos de distintos proveedores, cada uno con su FOB, su cantidad y su posición arancelaria (NCM). Claude busca en internet la NCM de cada producto con sus derechos, tasa de estadística e IVA, y arma un Excel interno con fórmulas que se recalcula solo: CIF, tributos, percepciones, flete y gastos prorrateados, landed neto y con IVA por unidad y por m². Usar cuando alguien de TECNO.BUILD diga "costeá esta importación", "armá el costeo", "costo landeado", "costo local", "landed cost", "cuánto nos cuesta puesto en obra", "sumá este producto al costeo", "buscá la posición arancelaria", o mande la cotización de una fábrica para costearla.
+description: Calcula el costo landeado (costo local, costo puesto en obra) de una importación de TECNO.BUILD. En un mismo despacho entran productos de distintos proveedores, cada uno con su FOB, su cantidad y su posición arancelaria (NCM). Claude busca en internet la NCM de cada producto con sus derechos, tasa de estadística e IVA, y arma una página HTML interna que se recalcula sola al cambiar cualquier valor: CIF, tributos, percepciones, flete y gastos prorrateados, landed neto y con IVA por unidad y por m². Usar cuando alguien de TECNO.BUILD diga "costeá esta importación", "armá el costeo", "costo landeado", "costo local", "landed cost", "cuánto nos cuesta puesto en obra", "sumá este producto al costeo", "buscá la posición arancelaria", o mande la cotización de una fábrica para costearla.
 ---
 
 # Del proveedor al costo landeado (costo local) · TECNO.BUILD
 
 Etapa 2 del circuito de cotización. Toma lo que cotizó la fábrica y calcula cuánto le cuesta a TECNO.BUILD cada producto ya nacionalizado y en la obra. No suma ganancia y no arma nada para el cliente (eso es la etapa 3, `costo-a-cliente`).
 
-Antes de empezar, usá la skill `contexto-tecnobuild` para la voz y lo que no se puede afirmar. Dependencia: `openpyxl` (`python3 -m pip install --user openpyxl`).
+Antes de empezar, usá la skill `contexto-tecnobuild` para la voz y lo que no se puede afirmar. No necesita instalar nada: solo Python 3 y un navegador.
 
 ## Reglas que nunca se rompen
 
@@ -50,7 +50,9 @@ python3 scripts/armar_costeo.py costeo.json --salida CARPETA
 ```
 
 Sale:
-- `Costeo-{referencia}.xlsx`: hoja **Costeo** (datos del despacho y el resumen) y hoja **Productos** (una fila por producto). Todo con fórmulas: si alguien cambia un valor en Excel, se recalcula solo. Hay 20 filas libres para sumar productos a mano.
+- `Costeo-{referencia}.html`: la página del costeo. Arriba, los datos del despacho; abajo, la tabla de productos y el costo por producto; al costado, el resumen. Cualquier valor se puede cambiar en la página y todo se recalcula al instante. Con **+ Agregar producto** se suman filas. Lo que falta queda en amarillo.
+  - Los cambios se guardan en ese navegador. **Descargar datos** baja un `costeo-….json` con lo que se cambió: si el usuario te lo pasa, reemplazá `costeo.json` con ese archivo antes de seguir, así no se pierde nada.
+  - **Imprimir** sirve para guardarla en PDF.
 - `Costeo-{referencia}-faltantes.md`.
 - El resumen por consola.
 
@@ -84,12 +86,13 @@ Lo detalla `references/calculo.md`. En corto:
 
 ## Al terminar
 
-- Entregá el Excel y el resumen. Recordá qué NCM siguen "a confirmar" y qué datos faltan.
+- Entregá la página (abrila o mandá el archivo) y el resumen. Recordá qué NCM siguen "a confirmar" y qué datos faltan.
 - Si el usuario confirmó una NCM con el despachante para un producto que se repite, proponé sumarla a `references/ncm.md` (sin precios).
 
 ## Archivos
 
-- `scripts/armar_costeo.py`: arma el Excel con fórmulas, la lista de faltantes y el resumen. Calcula lo mismo que el Excel para mostrarlo en el chat.
+- `scripts/armar_costeo.py`: arma la página, la lista de faltantes y el resumen del chat.
+- `assets/costeo.html`: la plantilla de la página. Su función `calcular()` y la del script hacen el mismo cálculo: si cambia una, se cambia la otra.
 - `references/esquema.md`: formato de `costeo.json`.
 - `references/ncm.md`: cómo buscar la posición arancelaria y sus tasas, y posiciones ya confirmadas.
 - `references/calculo.md`: fórmulas del costeo.

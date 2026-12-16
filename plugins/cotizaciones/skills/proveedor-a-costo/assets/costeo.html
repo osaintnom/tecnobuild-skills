@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costeo · TECNO.BUILD</title>
+<style>
+:root{--carbon:#1C1C1C;--carbon2:#252523;--linea-c:#3A3936;--naranja:#D16B21;--naranja-btn:#BF5F1A;--naranja-c:#E8843C;
+--hueso:#FAFAF5;--hueso2:#F1F0E8;--linea:#DCDAD1;--gris:#ADADA8;--texto2:#6B6B66;--falta:#FFF2B3;
+--titulo:"Archivo","Archivo SemiExpanded","Helvetica Neue",Arial,sans-serif;--texto:"Inter",-apple-system,"Segoe UI",Arial,sans-serif;
+--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--hueso);color:var(--carbon);font:14px/1.45 var(--texto)}
+header{background:var(--carbon);color:var(--hueso);padding:14px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;
+ border-bottom:3px solid var(--naranja);position:sticky;top:0;z-index:5}
+header h1{font:700 17px var(--titulo);letter-spacing:.04em;margin:0}
+header .sub{font:11px var(--mono);color:var(--gris);text-transform:uppercase;letter-spacing:.08em}
+header .esp{flex:1}
+header input{background:var(--carbon2);border:1px solid var(--linea-c);color:var(--hueso);padding:7px 10px;border-radius:4px;font:13px var(--texto);width:220px}
+button{font:600 13px var(--texto);border-radius:4px;padding:8px 14px;cursor:pointer;border:1px solid var(--linea-c);background:var(--carbon2);color:var(--hueso)}
+button.prim{background:var(--naranja-btn);border-color:var(--naranja-btn);color:#fff}
+button.sec{background:#fff;color:var(--carbon);border-color:var(--linea)}
+button.x{background:none;border:none;color:var(--texto2);padding:2px 6px;font-size:16px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding:20px 24px;align-items:start}
+.card{background:#fff;border:1px solid var(--linea);border-left:3px solid var(--naranja);border-radius:6px;padding:16px 18px;margin-bottom:16px}
+.card h2{font:700 13px var(--titulo);letter-spacing:.06em;text-transform:uppercase;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 16px}
+label{display:block;font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--texto2);margin-bottom:4px}
+.campo input,.campo select{width:100%;padding:7px 9px;border:1px solid var(--linea);border-radius:4px;font:14px var(--texto);background:#fff}
+.campo .calc{padding:7px 9px;border-radius:4px;background:var(--hueso2);font:600 14px var(--mono)}
+.campo .nota{font-size:11px;color:var(--texto2);margin-top:3px}
+.campo .check input{width:auto;margin:0}
+.check{display:flex;gap:6px;align-items:center;font-size:12.5px;margin-top:6px;text-transform:none;letter-spacing:0;font-family:var(--texto);color:var(--carbon)}
+input.falta,select.falta{background:var(--falta)}
+.tabla{overflow-x:auto;border:1px solid var(--linea);border-radius:6px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{background:var(--carbon);color:var(--hueso);font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:8px 6px;text-align:left;white-space:nowrap;position:sticky;top:0}
+th.clave{background:var(--naranja-btn)}
+td{border-top:1px solid var(--linea);padding:3px 4px;vertical-align:middle;white-space:nowrap}
+td input,td select{border:1px solid transparent;border-radius:3px;padding:5px 6px;font:12.5px var(--texto);width:100%;background:transparent}
+td input:hover,td input:focus,td select:hover{border-color:var(--linea);background:#fff}
+td.n{font-family:var(--mono);text-align:right;background:var(--hueso2);padding:5px 8px}
+td.clave{background:#FBE3D0;font-weight:600}
+td a{color:var(--naranja-btn);font-size:11px}
+tfoot td{font-weight:700;font-family:var(--mono);text-align:right;background:var(--hueso2);padding:7px 8px}
+.w-xs{min-width:58px}.w-s{min-width:80px}.w-m{min-width:110px}.w-l{min-width:170px}
+.acciones{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+aside{position:sticky;top:76px;background:var(--carbon);color:var(--hueso);border-radius:8px;padding:18px;max-height:calc(100vh - 96px);overflow:auto}
+aside h2{font:700 14px var(--titulo);letter-spacing:.08em;margin:0}
+aside .sub{font:10.5px var(--mono);color:var(--gris);margin-bottom:12px}
+aside .grupo{border-top:1px solid var(--linea-c);padding:10px 0}
+aside .grupo>div{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-size:12.5px}
+aside .grupo>div span:last-child{font-family:var(--mono);white-space:nowrap}
+aside .tit{font:500 10px var(--mono);color:var(--gris);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.big{background:var(--carbon2);border:1px solid var(--linea-c);border-radius:6px;padding:10px 12px;margin:8px 0}
+.big .tit{margin:0}.big .v{font:700 22px var(--titulo)}
+.big.neto{border-left:3px solid var(--naranja)}.big.neto .v{color:var(--naranja-c)}
+aside .nota{font-size:11px;color:var(--gris)}
+.faltantes{margin:0;padding-left:18px;font-size:12.5px}
+.faltantes li{margin:2px 0}
+.ok{color:#2E7D4F;font-size:12.5px}
+footer{padding:4px 24px 24px;font-size:11px;color:var(--texto2)}
+@media(max-width:980px){main{grid-template-columns:1fr}aside{position:static;max-height:none}}
+@media print{header{position:static}button,.acciones{display:none}aside{position:static;max-height:none}main{grid-template-columns:1fr}
+ td input,td select{border:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>COSTEO DE IMPORTACIÓN</h1><div class="sub">TECNO.BUILD · Uso interno · No se comparte con clientes</div></div>
+  <div class="esp"></div>
+  <input id="referencia" placeholder="Referencia / OP">
+  <input id="fecha" placeholder="Fecha" style="width:110px">
+  <button class="sec" id="btn-json" title="Guarda los datos para que Claude siga desde acá">Descargar datos</button>
+  <button class="sec" id="btn-reset" title="Descarta lo que cambiaste en esta página">Volver al original</button>
+  <button class="prim" onclick="window.print()">Imprimir</button>
+</header>
+<main>
+<div>
+  <section class="card"><h2>Flete internacional y seguro</h2><div class="grid">
+    <div class="campo"><label>Tipo de carga</label><select data-k="flete.tipo"><option value="maritimo">Marítimo (USD/m³)</option><option value="aereo">Aéreo (USD/kg)</option></select></div>
+    <div class="campo"><label id="lbl-cant">Volumen (m³)</label><input data-k="flete.cantidad" data-req="flete"></div>
+    <div class="campo"><label id="lbl-tarifa">Tarifa (USD/m³)</label><input data-k="flete.tarifa" data-req="flete"></div>
+    <div class="campo"><label>Flete total informado</label><input data-k="flete.total"><div class="nota">Si el forwarder da un total, reemplaza cantidad × tarifa.</div></div>
+    <div class="campo"><label>Flete internacional</label><div class="calc" id="c-flete"></div></div>
+    <div class="campo"><label>Seguro (% sobre FOB)</label><input data-k="seguro_pct" data-req="1"></div>
+  </div></section>
+
+  <section class="card"><h2>Gastos en origen (USD)</h2><div class="grid">
+    <div class="campo"><label>Armado de carga</label><input data-k="gastos_origen.armado_carga" data-req="1"></div>
+    <div class="campo"><label>Guía / BL</label><input data-k="gastos_origen.guia" data-req="1"></div>
+    <div class="campo"><label>THC origen</label><input data-k="gastos_origen.thc" data-req="1"></div>
+    <div class="campo"><label>Total origen</label><div class="calc" id="c-origen"></div></div>
+  </div></section>
+
+  <section class="card"><h2>Gastos en destino (USD)</h2><div class="grid">
+    <div class="campo"><label>TCA / terminal</label><input data-k="gastos_destino.tca" data-req="1"></div>
+    <div class="campo"><label>Documentos</label><input data-k="gastos_destino.documentos" data-req="1"></div>
+    <div class="campo"><label>Gastos locales</label><input data-k="gastos_destino.gastos_locales" data-req="1"></div>
+    <div class="campo"><label>Honorarios despachante</label><input data-k="gastos_destino.honorarios_despachante" data-req="1"></div>
+    <div class="campo"><label>Flete interno a obra</label><input data-k="gastos_destino.flete_interno" data-req="1"></div>
+    <div class="campo"><label>Total destino</label><div class="calc" id="c-destino"></div></div>
+  </div></section>
+
+  <section class="card"><h2>Percepciones (sobre la base del IVA)</h2><div class="grid">
+    <div class="campo"><label>Ganancias %</label><input data-k="percepciones.ganancias_pct" data-req="1">
+      <label class="check"><input type="checkbox" data-k="percepciones.sumar_ganancias_al_costo"> Sumar al costo del producto</label></div>
+    <div class="campo"><label>IIBB %</label><input data-k="percepciones.iibb_pct" data-req="1">
+      <label class="check"><input type="checkbox" data-k="percepciones.sumar_iibb_al_costo"> Sumar al costo del producto</label></div>
+  </div><div class="nota" style="font-size:11px;color:var(--texto2);margin-top:8px">Sin tildar, se toman como crédito fiscal: no suman al costo, sí al desembolso. Los % los confirma el despachante.</div></section>
+
+  <section class="card"><h2>Tipo de cambio (ARS por USD)</h2><div class="grid">
+    <div class="campo"><label>TC oficial</label><input data-k="tipo_cambio.oficial" data-req="1"><div class="nota">Con este se pagan los tributos en aduana.</div></div>
+    <div class="campo"><label>TC de compra de dólares</label><input data-k="tipo_cambio.pago" placeholder="Igual al oficial"><div class="nota">Para pasar a pesos el FOB, el flete y los gastos.</div></div>
+  </div></section>
+
+  <section class="card"><h2>Productos del despacho</h2>
+    <div class="tabla"><table>
+      <thead><tr>
+        <th>Proveedor</th><th>Producto</th><th>SKU</th><th>NCM</th><th>Estado NCM</th><th>Fuente</th>
+        <th>Cant.</th><th>Unidad</th><th>m²/u</th><th>FOB unit.</th><th>Der. %</th><th>Est. %</th><th>IVA %</th><th>IVA adic. %</th><th></th>
+      </tr></thead>
+      <tbody id="filas"></tbody>
+    </table></div>
+    <div class="acciones"><button class="prim" id="btn-add">+ Agregar producto</button></div>
+    <div class="nota" style="font-size:11px;color:var(--texto2);margin-top:8px">Un FOB y una cantidad por producto: los de la factura comercial. Los % de cada NCM los busca Claude y quedan "a confirmar" hasta que los valida el despachante. Flete y gastos comunes se prorratean por % de FOB.</div>
+  </section>
+
+  <section class="card"><h2>Costo por producto (USD)</h2>
+    <div class="tabla"><table>
+      <thead><tr>
+        <th>Producto</th><th>FOB total</th><th>% FOB</th><th>CIF</th><th>Derechos</th><th>Estadística</th><th>IVA + adic.</th><th>Percep.</th><th>Gastos prorr.</th>
+        <th class="clave">Landed neto</th><th class="clave">Neto unit.</th><th class="clave">c/IVA unit.</th><th>Neto por m²</th><th>Unit. ARS</th>
+      </tr></thead>
+      <tbody id="resultados"></tbody>
+      <tfoot><tr id="totales"></tr></tfoot>
+    </table></div>
+  </section>
+
+  <section class="card"><h2>Faltantes</h2><div id="faltantes"></div></section>
+</div>
+
+<aside>
+  <h2>RESUMEN DEL DESPACHO</h2><div class="sub" id="r-ref"></div>
+  <div class="big"><div class="tit">FOB total</div><div class="v" id="r-fob"></div></div>
+  <div class="big"><div class="tit">CIF · valor en aduana</div><div class="v" id="r-cif"></div></div>
+  <div class="grupo"><div class="tit">Tributos</div>
+    <div><span>Derechos</span><span id="r-der"></span></div>
+    <div><span>Tasa de estadística</span><span id="r-est"></span></div>
+    <div><span>IVA</span><span id="r-iva"></span></div>
+    <div><span>IVA adicional</span><span id="r-ivaa"></span></div></div>
+  <div class="grupo"><div class="tit">Percepciones</div>
+    <div><span>Ganancias</span><span id="r-gan"></span></div>
+    <div><span>IIBB</span><span id="r-iibb"></span></div></div>
+  <div class="grupo"><div class="tit">Flete y gastos</div>
+    <div><span>Flete internacional</span><span id="r-flete"></span></div>
+    <div><span>Seguro</span><span id="r-seg"></span></div>
+    <div><span>Gastos en origen</span><span id="r-orig"></span></div>
+    <div><span>Gastos en destino</span><span id="r-dest"></span></div></div>
+  <div class="big neto"><div class="tit">Landed neto total (sin IVA)</div><div class="v" id="r-landed"></div></div>
+  <div class="big"><div class="tit">Landed total c/ IVA</div><div class="v" id="r-landediva"></div></div>
+  <div class="big"><div class="tit">Desembolso total</div><div class="v" id="r-desemb"></div>
+    <div class="nota">Todo lo que sale de caja, incluidos IVA y percepciones que después se recuperan.</div></div>
+  <div class="grupo"><div class="tit">En pesos</div>
+    <div><span>Landed neto ARS</span><span id="r-ars"></span></div>
+    <div><span>Landed USD efectivo</span><span id="r-usdef"></span></div>
+    <div class="nota">Tributos al TC oficial; el resto, al TC de compra.</div></div>
+  <div class="grupo"><div><span>Productos en el despacho</span><span id="r-n"></span></div></div>
+</aside>
+</main>
+<footer>Generado por la skill proveedor-a-costo · TECNO.BUILD. Los cambios en esta página se guardan en este navegador. Para que Claude siga desde acá, usá "Descargar datos" y pasale el archivo.</footer>
+
+<script id="datos" type="application/json">/*DATOS*/</script>
+<script>
+"use strict";
+const ORIGINAL = JSON.parse(document.getElementById("datos").textContent);
+const CLAVE = "tb-costeo-" + (ORIGINAL._id || "x");
+let D = JSON.parse(localStorage.getItem(CLAVE) || "null") || structuredClone(ORIGINAL);
+const PCT = ["derechos_pct","estadistica_pct","iva_pct","iva_adicional_pct"];
+
+function num(v){ if(v===null||v===undefined||v==="") return null; if(typeof v==="number") return v;
+  let t=String(v).trim().replace(/\s/g,""); if(/^[1-9]\d{0,2}(\.\d{3})+$/.test(t)) t=t.replace(/\./g,""); if(t.includes(",")) t=t.replace(/\./g,"").replace(",",".");
+  const n=parseFloat(t); return isNaN(n)?null:n; }
+const pct = v => { const n=num(v); return n===null?null:n/100; };
+const fmt = (v,d=2) => v===null||v===undefined||isNaN(v) ? "—" : v.toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd = v => v===null||v===undefined ? "—" : "USD " + fmt(v);
+const ars = v => v===null||v===undefined ? "—" : "ARS " + fmt(v,0);
+const get = (o,k) => k.split(".").reduce((a,p)=>a==null?undefined:a[p],o);
+function set(o,k,v){ const ps=k.split("."); let a=o; ps.slice(0,-1).forEach(p=>{ if(a[p]==null) a[p]={}; a=a[p]; }); a[ps.at(-1)]=v; }
+const GO=["armado_carga","guia","thc"], GD=["tca","documentos","gastos_locales","honorarios_despachante","flete_interno"];
+
+// Mismo cálculo que calcular() en scripts/armar_costeo.py
+function calcular(d){
+  const fl=d.flete||{}; let flete=num(fl.total); if(flete===null) flete=(num(fl.cantidad)||0)*(num(fl.tarifa)||0);
+  const seg=pct(d.seguro_pct)||0;
+  const origen=GO.reduce((s,k)=>s+(num((d.gastos_origen||{})[k])||0),0);
+  const destino=GD.reduce((s,k)=>s+(num((d.gastos_destino||{})[k])||0),0);
+  const per=d.percepciones||{}, gp=pct(per.ganancias_pct)||0, ip=pct(per.iibb_pct)||0;
+  const sg=!!per.sumar_ganancias_al_costo, si=!!per.sumar_iibb_al_costo;
+  const tc=d.tipo_cambio||{}, tcof=num(tc.oficial), tcp=num(tc.pago)||tcof;
+  const ps=(d.productos||[]);
+  const fobTotal=ps.reduce((s,p)=>s+(num(p.cantidad)?num(p.cantidad)*(num(p.fob_unit)||0):0),0);
+  const filas=ps.map(p=>{
+    const q=num(p.cantidad); if(!q) return null;
+    const fob=q*(num(p.fob_unit)||0), sh=fobTotal?fob/fobTotal:0, ff=sh*flete, fs=fob*seg, cif=fob+ff+fs;
+    const der=cif*(pct(p.derechos_pct)||0), est=cif*(pct(p.estadistica_pct)||0), base=cif+der+est;
+    const iva=base*(pct(p.iva_pct)||0), ivaa=base*(pct(p.iva_adicional_pct)||0), gan=base*gp, iibb=base*ip;
+    const gastos=sh*(origen+destino);
+    const landed=fob+ff+fs+der+est+gastos+(sg?gan:0)+(si?iibb:0);
+    const trib=der+est+(sg?gan:0)+(si?iibb:0);
+    const m2=num(p.m2_por_unidad);
+    const landedArs=tcof?(landed-trib)*tcp+trib*tcof:null;
+    return {q,fob,sh,cif,der,est,iva,ivaa,gan,iibb,gastos,landed,landedArs,
+      unit:landed/q, unitIva:(landed+iva+ivaa)/q, m2:m2?landed/(q*m2):null, unitArs:landedArs===null?null:landedArs/q};
+  });
+  const v=filas.filter(Boolean), S=k=>v.reduce((s,f)=>s+f[k],0);
+  const t={fob:S("fob"),cif:S("cif"),der:S("der"),est:S("est"),iva:S("iva"),ivaa:S("ivaa"),gan:S("gan"),iibb:S("iibb"),
+    gastos:S("gastos"),landed:S("landed"),flete,seguro:fobTotal*seg,origen,destino,n:v.length};
+  t.landedIva=t.landed+t.iva+t.ivaa; t.desemb=t.landedIva+(sg?0:t.gan)+(si?0:t.iibb);
+  t.ars=tcof?S("landedArs"):null; t.usdEf=tcof?t.ars/tcp:null;
+  return {t,filas};
+}
+
+function faltantes(d){
+  const out=[], fl=d.flete||{}, vacio=v=>v===null||v===undefined||v==="";
+  if(num(fl.total)===null&&(num(fl.cantidad)===null||num(fl.tarifa)===null)) out.push("Flete internacional: falta el total o la cantidad y la tarifa del forwarder.");
+  if(vacio(d.seguro_pct)) out.push("Seguro: falta el %.");
+  const N={armado_carga:"Armado de carga",guia:"Guía / BL",thc:"THC origen",tca:"TCA / terminal",documentos:"Documentos",
+    gastos_locales:"Gastos locales",honorarios_despachante:"Honorarios despachante",flete_interno:"Flete interno a obra"};
+  GO.forEach(k=>{ if(vacio((d.gastos_origen||{})[k])) out.push(N[k]+": sin dato (cuenta como 0)."); });
+  GD.forEach(k=>{ if(vacio((d.gastos_destino||{})[k])) out.push(N[k]+": sin dato (cuenta como 0)."); });
+  const per=d.percepciones||{};
+  if(vacio(per.ganancias_pct)) out.push("Percepción de Ganancias: falta el % (lo confirma el despachante).");
+  if(vacio(per.iibb_pct)) out.push("Percepción de IIBB: falta el % (lo confirma el despachante).");
+  if(!num((d.tipo_cambio||{}).oficial)) out.push("Tipo de cambio oficial: falta (sin él no hay valores en pesos).");
+  (d.productos||[]).forEach((p,i)=>{
+    const n=p.producto||("producto "+(i+1));
+    if(!num(p.cantidad)) out.push(n+": falta la cantidad.");
+    if(num(p.fob_unit)===null) out.push(n+": falta el FOB unitario.");
+    if(!p.ncm) out.push(n+": falta la posición arancelaria (NCM).");
+    else if((p.ncm_estado||"").toLowerCase()!=="confirmada") out.push(n+": NCM "+p.ncm+" sin confirmar con el despachante.");
+    [["derechos_pct","derechos"],["estadistica_pct","estadística"],["iva_pct","IVA"],["iva_adicional_pct","IVA adicional"]]
+      .forEach(([k,l])=>{ if(vacio(p[k])) out.push(n+": falta el % de "+l+"."); });
+  });
+  return out;
+}
+
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const COLS_IN=[["proveedor","w-m"],["producto","w-l"],["sku","w-s"],["ncm","w-m"],["ncm_estado","w-m"],["ncm_fuente",""],
+  ["cantidad","w-xs"],["unidad","w-xs"],["m2_por_unidad","w-xs"],["fob_unit","w-s"],
+  ["derechos_pct","w-xs"],["estadistica_pct","w-xs"],["iva_pct","w-xs"],["iva_adicional_pct","w-xs"]];
+const REQ=new Set(["ncm","cantidad","fob_unit",...PCT]);
+
+function dibujarFilas(){
+  const tb=document.getElementById("filas"); tb.innerHTML="";
+  (D.productos||[]).forEach((p,i)=>{
+    const tr=document.createElement("tr"); let h="";
+    COLS_IN.forEach(([k,w])=>{
+      const v=p[k]??"", f=REQ.has(k)&&(v===""||v===null)?" falta":"";
+      if(k==="ncm_estado") h+=`<td class="${w}"><select data-i="${i}" data-p="${k}" class="${(p.ncm&&v!=="confirmada")?"falta":""}"><option value="a confirmar"${v!=="confirmada"?" selected":""}>a confirmar</option><option value="confirmada"${v==="confirmada"?" selected":""}>confirmada</option></select></td>`;
+      else if(k==="ncm_fuente") h+=`<td>${/^https?:\/\//.test(v)?`<a href="${esc(v)}" target="_blank" rel="noopener">ver</a>`:esc(v)}</td>`;
+      else h+=`<td class="${w}"><input data-i="${i}" data-p="${k}" value="${esc(v)}" class="${f.trim()}"></td>`;
+    });
+    h+=`<td><button class="x" title="Quitar" data-del="${i}">×</button></td>`;
+    tr.innerHTML=h; tb.appendChild(tr);
+  });
+}
+
+function actualizar(){
+  const {t,filas}=calcular(D);
+  const n=v=>v===null?"—":fmt(v);
+  document.getElementById("resultados").innerHTML=filas.map((f,i)=>{
+    const nombre=esc(D.productos[i].producto||("Producto "+(i+1)));
+    if(!f) return `<tr><td>${nombre}</td><td class="n" colspan="13" style="text-align:left">Falta la cantidad</td></tr>`;
+    return `<tr><td>${nombre}</td>`+[n(f.fob),fmt(f.sh*100)+" %",n(f.cif),n(f.der),n(f.est),n(f.iva+f.ivaa),n(f.gan+f.iibb),n(f.gastos)]
+      .map(v=>`<td class="n">${v}</td>`).join("")+[n(f.landed),n(f.unit),n(f.unitIva)].map(v=>`<td class="n clave">${v}</td>`).join("")
+      +`<td class="n">${n(f.m2)}</td><td class="n">${f.unitArs===null?"—":ars(f.unitArs)}</td></tr>`;
+  }).join("");
+  document.getElementById("totales").innerHTML=`<td style="text-align:left">TOTAL</td><td>${n(t.fob)}</td><td></td><td>${n(t.cif)}</td><td>${n(t.der)}</td><td>${n(t.est)}</td><td>${n(t.iva+t.ivaa)}</td><td>${n(t.gan+t.iibb)}</td><td>${n(t.gastos)}</td><td>${n(t.landed)}</td><td colspan="4"></td>`;
+  const W=(id,v)=>document.getElementById(id).textContent=v;
+  W("c-flete",usd(t.flete)); W("c-origen",usd(t.origen)); W("c-destino",usd(t.destino));
+  W("r-ref",[D.referencia,D.fecha].filter(Boolean).join(" · ")); W("r-fob",usd(t.fob)); W("r-cif",usd(t.cif));
+  W("r-der",usd(t.der)); W("r-est",usd(t.est)); W("r-iva",usd(t.iva)); W("r-ivaa",usd(t.ivaa)); W("r-gan",usd(t.gan)); W("r-iibb",usd(t.iibb));
+  W("r-flete",usd(t.flete)); W("r-seg",usd(t.seguro)); W("r-orig",usd(t.origen)); W("r-dest",usd(t.destino));
+  W("r-landed",usd(t.landed)); W("r-landediva",usd(t.landedIva)); W("r-desemb",usd(t.desemb));
+  W("r-ars",ars(t.ars)); W("r-usdef",usd(t.usdEf)); W("r-n",t.n);
+  const fa=faltantes(D);
+  document.getElementById("faltantes").innerHTML=fa.length?`<ul class="faltantes">${fa.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<div class="ok">Nada pendiente.</div>`;
+  const aereo=(D.flete||{}).tipo==="aereo";
+  W("lbl-cant",aereo?"Peso (kg)":"Volumen (m³)"); W("lbl-tarifa",aereo?"Tarifa (USD/kg)":"Tarifa (USD/m³)");
+  document.querySelectorAll("[data-req]").forEach(el=>{ el.classList.toggle("falta", el.value.trim()===""&&!(el.dataset.req==="flete"&&num((D.flete||{}).total)!==null)); });
+  document.title="Costeo "+(D.referencia||"")+" · TECNO.BUILD";
+  localStorage.setItem(CLAVE,JSON.stringify(D));
+}
+
+function cargarCampos(){
+  document.querySelectorAll("[data-k]").forEach(el=>{
+    const v=get(D,el.dataset.k);
+    if(el.type==="checkbox") el.checked=!!v; else el.value=v??(el.tagName==="SELECT"?"maritimo":"");
+  });
+  document.getElementById("referencia").value=D.referencia||""; document.getElementById("fecha").value=D.fecha||"";
+}
+
+document.addEventListener("input",e=>{
+  const el=e.target;
+  if(el.dataset.k){ set(D,el.dataset.k, el.type==="checkbox"?el.checked:(el.value.trim()===""?null:el.value)); }
+  else if(el.dataset.p){ const p=D.productos[+el.dataset.i]; p[el.dataset.p]=el.value.trim()===""?null:el.value;
+    if(REQ.has(el.dataset.p)) el.classList.toggle("falta",el.value.trim()==="");
+    if(el.dataset.p==="ncm_estado") el.classList.toggle("falta",el.value!=="confirmada"); }
+  else if(el.id==="referencia"||el.id==="fecha") D[el.id]=el.value;
+  else return;
+  actualizar();
+});
+document.addEventListener("change",e=>{ if(e.target.matches("select,input[type=checkbox]")) e.target.dispatchEvent(new Event("input",{bubbles:true})); });
+document.addEventListener("click",e=>{
+  if(e.target.dataset.del!==undefined){ const p=D.productos[+e.target.dataset.del];
+    if(confirm("¿Quitar "+(p.producto||"este producto")+" del costeo?")){ D.productos.splice(+e.target.dataset.del,1); dibujarFilas(); actualizar(); } }
+});
+document.getElementById("btn-add").onclick=()=>{ (D.productos=D.productos||[]).push({ncm_estado:"a confirmar"}); dibujarFilas(); actualizar();
+  const ins=document.querySelectorAll(`[data-i="${D.productos.length-1}"][data-p="proveedor"]`); if(ins[0]) ins[0].focus(); };
+document.getElementById("btn-reset").onclick=()=>{ if(confirm("¿Descartar los cambios hechos en esta página?")){ localStorage.removeItem(CLAVE); D=structuredClone(ORIGINAL); cargarCampos(); dibujarFilas(); actualizar(); } };
+document.getElementById("btn-json").onclick=()=>{
+  const out=structuredClone(D); delete out._id;
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:"application/json"}));
+  a.download="costeo-"+(D.referencia||"datos").replace(/[^A-Za-z0-9]+/g,"-")+".json"; a.click(); };
+
+cargarCampos(); dibujarFilas(); actualizar();
+</script>
+</body>
+</html>

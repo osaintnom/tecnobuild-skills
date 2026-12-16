@@ -3,10 +3,10 @@
 ## 2.3.0 · 16/12/2026
 - Nueva skill `proveedor-a-costo`: costo landeado (costo local) de una importación, etapa 2 del circuito.
   - Varios proveedores y posiciones arancelarias en un mismo despacho. Claude busca la NCM de cada producto con sus derechos, estadística e IVA, y la deja "a confirmar" con el despachante.
-  - Excel interno con fórmulas vivas: hoja Costeo (flete aéreo o marítimo, seguro, gastos en origen y destino, percepciones, tipo de cambio y resumen) y hoja Productos (CIF, tributos, prorrateo por % de FOB, landed neto y con IVA por unidad y por m², costo en pesos).
+  - Página HTML interna que se recalcula sola al cambiar cualquier valor: datos del despacho (flete aéreo o marítimo, seguro, gastos en origen y destino, percepciones, tipo de cambio), tabla de productos, costo por producto (CIF, tributos, prorrateo por % de FOB, landed neto y con IVA por unidad y por m², costo en pesos) y resumen al costado. Se pueden sumar productos en la página y descargar los datos para seguir con Claude.
   - Lista de faltantes y resumen en el chat, que se actualiza con cada cambio.
   - Un solo FOB y una sola cantidad por producto (los de la factura comercial). El script rechaza campos "declarados".
-  - Probada con datos ficticios: el resumen del script y el Excel recalculado en LibreOffice coinciden.
+  - Probada con datos ficticios: el resumen del script y la página dan los mismos números.
 
 ## 2.2.0 · 16/12/2026
 - Nueva skill `cliente-a-proveedor`: arma el pedido de cotización (RFQ) a la fábrica en China, el camino de ida del circuito.
