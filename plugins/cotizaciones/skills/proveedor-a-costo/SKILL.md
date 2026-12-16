@@ -56,6 +56,10 @@ Sale:
 - `Costeo-{referencia}-faltantes.md`.
 - El resumen por consola.
 
+**Control contra la fábrica:** el script imprime ítems, unidades, FOB total y m². Compará con el total del documento de la fábrica antes de seguir. Si no cierra, revisá la carga, no el documento.
+
+**Costeo incompleto:** si falta el flete o algún % de derechos, estadística o IVA, el resumen y la página lo avisan. Decilo siempre al mostrar los números: un landed sin flete ni tributos no sirve para cotizar.
+
 **Cada vez que el usuario agrega o cambia algo** (un producto, un gasto, el tipo de cambio), actualizá `costeo.json`, volvé a correr el script y mostrá el resumen en el chat. No hace falta que lo pida.
 
 El resumen se muestra así:
@@ -72,7 +76,7 @@ El resumen se muestra así:
 | **Landed total c/ IVA** | |
 | **Desembolso total** | |
 
-Y debajo, por producto: landed neto unitario, con IVA y por m² si corresponde. Después, los faltantes.
+Y debajo, por producto: landed neto unitario, con IVA y por m² si corresponde. Después, los faltantes (agrupados por NCM; los críticos, primero).
 
 ## Cómo calcula
 

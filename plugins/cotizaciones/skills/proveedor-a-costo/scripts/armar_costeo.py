@@ -98,37 +98,59 @@ def calcular(d):
 # ---------- faltantes ----------
 
 def faltantes(d):
+    """Lista de (texto, crítico). Crítico = sin ese dato el landed no es real (flete, tributos, FOB)."""
     out = []
     fl = d.get("flete", {})
     if num(fl.get("total")) is None and (num(fl.get("cantidad")) is None or num(fl.get("tarifa")) is None):
-        out.append("Flete internacional: falta el total o la cantidad (m³ / kg) y la tarifa del forwarder.")
+        out.append(("Flete internacional: falta el total o la cantidad (m³ / kg) y la tarifa del forwarder.", True))
     if d.get("seguro_pct") in (None, ""):
-        out.append("Seguro: falta el % (lo da el forwarder o la aseguradora).")
+        out.append(("Seguro: falta el % (lo da el forwarder o la aseguradora).", False))
     for grupo, lista in (("gastos_origen", GASTOS_ORIGEN), ("gastos_destino", GASTOS_DESTINO)):
-        for k, nombre in lista:
-            if d.get(grupo, {}).get(k) in (None, ""):
-                out.append(f"{nombre}: sin dato (se calcula como 0).")
+        sin = [nombre for k, nombre in lista if d.get(grupo, {}).get(k) in (None, "")]
+        if sin:
+            lugar = "origen" if grupo == "gastos_origen" else "destino"
+            out.append((f"Gastos en {lugar} sin dato (cuentan como 0): {', '.join(sin)}.", False))
     per = d.get("percepciones", {})
-    for k, nombre in (("ganancias_pct", "Percepción de Ganancias"), ("iibb_pct", "Percepción de IIBB")):
-        if per.get(k) in (None, ""):
-            out.append(f"{nombre}: falta el % (lo confirma el despachante según la situación fiscal).")
+    sin = [n for k, n in (("ganancias_pct", "Ganancias"), ("iibb_pct", "IIBB")) if per.get(k) in (None, "")]
+    if sin:
+        out.append((f"Percepciones sin %: {' y '.join(sin)} (las confirma el despachante).", False))
     if not num(d.get("tipo_cambio", {}).get("oficial")):
-        out.append("Tipo de cambio oficial: falta (sin él no hay valores en pesos).")
+        out.append(("Tipo de cambio oficial: falta (sin él no hay valores en pesos).", False))
+    por_ncm = {}
     for i, p in enumerate(d.get("productos", []), 1):
         n = p.get("producto") or f"producto {i}"
         if not num(p.get("cantidad")):
-            out.append(f"{n}: falta la cantidad.")
+            out.append((f"{n}: falta la cantidad.", True))
         if num(p.get("fob_unit")) is None:
-            out.append(f"{n}: falta el FOB unitario.")
+            out.append((f"{n}: falta el FOB unitario.", True))
         if not p.get("ncm"):
-            out.append(f"{n}: falta la posición arancelaria (NCM).")
-        elif (p.get("ncm_estado") or "").lower() != "confirmada":
-            out.append(f"{n}: NCM {p['ncm']} sin confirmar con el despachante.")
+            out.append((f"{n}: falta la posición arancelaria (NCM).", True))
+            continue
+        g = por_ncm.setdefault(p["ncm"], {"n": 0, "sin_confirmar": 0, "faltan": set()})
+        g["n"] += 1
+        if (p.get("ncm_estado") or "").lower() != "confirmada":
+            g["sin_confirmar"] += 1
         for k, nombre in (("derechos_pct", "derechos"), ("estadistica_pct", "estadística"),
                           ("iva_pct", "IVA"), ("iva_adicional_pct", "IVA adicional")):
             if p.get(k) in (None, ""):
-                out.append(f"{n}: falta el % de {nombre}.")
+                g["faltan"].add(nombre)
+    orden = ["derechos", "estadística", "IVA", "IVA adicional"]
+    for ncm, g in por_ncm.items():
+        cuantos = f"{g['n']} producto{'s' if g['n'] > 1 else ''}"
+        if g["faltan"]:
+            lista = [x for x in orden if x in g["faltan"]]
+            critico = bool(set(lista) - {"IVA adicional"})
+            out.append((f"NCM {ncm} ({cuantos}): falta el % de {', '.join(lista)}.", critico))
+        if g["sin_confirmar"]:
+            out.append((f"NCM {ncm} ({cuantos}): sin confirmar con el despachante.", False))
     return out
+
+
+def control(d):
+    ps = [p for p in d.get("productos", []) if num(p.get("cantidad"))]
+    unidades = sum(num(p["cantidad"]) for p in ps)
+    m2 = sum(num(p["cantidad"]) * num(p["m2_por_unidad"]) for p in ps if num(p.get("m2_por_unidad")))
+    return len(ps), unidades, m2
 
 
 # ---------- HTML ----------
@@ -172,12 +194,16 @@ def main():
     falta = faltantes(d)
     with open(base + "-faltantes.md", "w", encoding="utf-8") as fh:
         fh.write(f"# Faltantes · {d.get('referencia') or 'costeo'}\n\n")
-        fh.write("\n".join(f"- {x}" for x in falta) if falta else "Nada pendiente.")
+        fh.write("\n".join(f"- {'**Crítico.** ' if c else ''}{x}" for x, c in falta) if falta else "Nada pendiente.")
         fh.write("\n")
 
     print(f"Página: {base}.html")
-    print(f"Faltantes: {base}-faltantes.md ({len(falta)})")
-    print("\nRESUMEN")
+    criticos = sum(1 for _, c in falta if c)
+    print(f"Faltantes: {base}-faltantes.md ({len(falta)}, {criticos} críticos)")
+    n, unidades, m2 = control(d)
+    print(f"\nCONTROL contra el documento de la fábrica: {n} ítems · {unidades:g} unidades · "
+          f"{usd(t['fob'])} FOB" + (f" · {m2:,.2f} m²".replace(",", "X").replace(".", ",").replace("X", ".") if m2 else ""))
+    print("\nRESUMEN" + (" · INCOMPLETO: el landed no incluye todo lo que falta" if criticos else ""))
     for label, k in (("FOB total", "fob"), ("Flete internacional", "flete"), ("Seguro", "seguro"),
                      ("CIF · valor en aduana", "cif"), ("Derechos", "derechos"), ("Estadística", "estadistica"),
                      ("IVA", "iva"), ("IVA adicional", "iva_adicional"), ("Percep. Ganancias", "ganancias"),

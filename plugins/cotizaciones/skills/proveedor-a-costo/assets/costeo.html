@@ -56,6 +56,7 @@ aside .tit{font:500 10px var(--mono);color:var(--gris);text-transform:uppercase;
 .big .tit{margin:0}.big .v{font:700 22px var(--titulo)}
 .big.neto{border-left:3px solid var(--naranja)}.big.neto .v{color:var(--naranja-c)}
 aside .nota{font-size:11px;color:var(--gris)}
+.aviso{background:#5A2A0C;border:1px solid var(--naranja);color:#FFD9BD;border-radius:6px;padding:8px 10px;font-size:12px;margin-bottom:6px}
 .faltantes{margin:0;padding-left:18px;font-size:12.5px}
 .faltantes li{margin:2px 0}
 .ok{color:#2E7D4F;font-size:12.5px}
@@ -142,6 +143,7 @@ footer{padding:4px 24px 24px;font-size:11px;color:var(--texto2)}
 
 <aside>
   <h2>RESUMEN DEL DESPACHO</h2><div class="sub" id="r-ref"></div>
+  <div class="aviso" id="r-aviso" hidden></div>
   <div class="big"><div class="tit">FOB total</div><div class="v" id="r-fob"></div></div>
   <div class="big"><div class="tit">CIF · valor en aduana</div><div class="v" id="r-cif"></div></div>
   <div class="grupo"><div class="tit">Tributos</div>
@@ -165,7 +167,9 @@ footer{padding:4px 24px 24px;font-size:11px;color:var(--texto2)}
     <div><span>Landed neto ARS</span><span id="r-ars"></span></div>
     <div><span>Landed USD efectivo</span><span id="r-usdef"></span></div>
     <div class="nota">Tributos al TC oficial; el resto, al TC de compra.</div></div>
-  <div class="grupo"><div><span>Productos en el despacho</span><span id="r-n"></span></div></div>
+  <div class="grupo"><div class="tit">Control contra la fábrica</div>
+    <div><span id="r-control"></span></div>
+    <div class="nota">Tiene que coincidir con el total del documento de la fábrica.</div></div>
 </aside>
 </main>
 <footer>Generado por la skill proveedor-a-costo · TECNO.BUILD. Los cambios en esta página se guardan en este navegador. Para que Claude siga desde acá, usá "Descargar datos" y pasale el archivo.</footer>
@@ -221,26 +225,35 @@ function calcular(d){
   return {t,filas};
 }
 
+// Mismo criterio que faltantes() en scripts/armar_costeo.py: [texto, crítico]
 function faltantes(d){
   const out=[], fl=d.flete||{}, vacio=v=>v===null||v===undefined||v==="";
-  if(num(fl.total)===null&&(num(fl.cantidad)===null||num(fl.tarifa)===null)) out.push("Flete internacional: falta el total o la cantidad y la tarifa del forwarder.");
-  if(vacio(d.seguro_pct)) out.push("Seguro: falta el %.");
+  if(num(fl.total)===null&&(num(fl.cantidad)===null||num(fl.tarifa)===null)) out.push(["Flete internacional: falta el total o la cantidad (m³ / kg) y la tarifa del forwarder.",true]);
+  if(vacio(d.seguro_pct)) out.push(["Seguro: falta el % (lo da el forwarder o la aseguradora).",false]);
   const N={armado_carga:"Armado de carga",guia:"Guía / BL",thc:"THC origen",tca:"TCA / terminal",documentos:"Documentos",
     gastos_locales:"Gastos locales",honorarios_despachante:"Honorarios despachante",flete_interno:"Flete interno a obra"};
-  GO.forEach(k=>{ if(vacio((d.gastos_origen||{})[k])) out.push(N[k]+": sin dato (cuenta como 0)."); });
-  GD.forEach(k=>{ if(vacio((d.gastos_destino||{})[k])) out.push(N[k]+": sin dato (cuenta como 0)."); });
-  const per=d.percepciones||{};
-  if(vacio(per.ganancias_pct)) out.push("Percepción de Ganancias: falta el % (lo confirma el despachante).");
-  if(vacio(per.iibb_pct)) out.push("Percepción de IIBB: falta el % (lo confirma el despachante).");
-  if(!num((d.tipo_cambio||{}).oficial)) out.push("Tipo de cambio oficial: falta (sin él no hay valores en pesos).");
+  [["gastos_origen",GO,"origen"],["gastos_destino",GD,"destino"]].forEach(([g,ks,l])=>{
+    const sin=ks.filter(k=>vacio((d[g]||{})[k])).map(k=>N[k]);
+    if(sin.length) out.push([`Gastos en ${l} sin dato (cuentan como 0): ${sin.join(", ")}.`,false]); });
+  const per=d.percepciones||{}, sinp=[["ganancias_pct","Ganancias"],["iibb_pct","IIBB"]].filter(([k])=>vacio(per[k])).map(x=>x[1]);
+  if(sinp.length) out.push([`Percepciones sin %: ${sinp.join(" y ")} (las confirma el despachante).`,false]);
+  if(!num((d.tipo_cambio||{}).oficial)) out.push(["Tipo de cambio oficial: falta (sin él no hay valores en pesos).",false]);
+  const porNcm=new Map(), orden=["derechos","estadística","IVA","IVA adicional"];
   (d.productos||[]).forEach((p,i)=>{
     const n=p.producto||("producto "+(i+1));
-    if(!num(p.cantidad)) out.push(n+": falta la cantidad.");
-    if(num(p.fob_unit)===null) out.push(n+": falta el FOB unitario.");
-    if(!p.ncm) out.push(n+": falta la posición arancelaria (NCM).");
-    else if((p.ncm_estado||"").toLowerCase()!=="confirmada") out.push(n+": NCM "+p.ncm+" sin confirmar con el despachante.");
+    if(!num(p.cantidad)) out.push([n+": falta la cantidad.",true]);
+    if(num(p.fob_unit)===null) out.push([n+": falta el FOB unitario.",true]);
+    if(!p.ncm){ out.push([n+": falta la posición arancelaria (NCM).",true]); return; }
+    if(!porNcm.has(p.ncm)) porNcm.set(p.ncm,{n:0,sc:0,f:new Set()});
+    const g=porNcm.get(p.ncm); g.n++;
+    if((p.ncm_estado||"").toLowerCase()!=="confirmada") g.sc++;
     [["derechos_pct","derechos"],["estadistica_pct","estadística"],["iva_pct","IVA"],["iva_adicional_pct","IVA adicional"]]
-      .forEach(([k,l])=>{ if(vacio(p[k])) out.push(n+": falta el % de "+l+"."); });
+      .forEach(([k,l])=>{ if(vacio(p[k])) g.f.add(l); });
+  });
+  porNcm.forEach((g,ncm)=>{
+    const c=g.n+" producto"+(g.n>1?"s":"");
+    if(g.f.size){ const l=orden.filter(x=>g.f.has(x)); out.push([`NCM ${ncm} (${c}): falta el % de ${l.join(", ")}.`,l.some(x=>x!=="IVA adicional")]); }
+    if(g.sc) out.push([`NCM ${ncm} (${c}): sin confirmar con el despachante.`,false]);
   });
   return out;
 }
@@ -283,9 +296,14 @@ function actualizar(){
   W("r-der",usd(t.der)); W("r-est",usd(t.est)); W("r-iva",usd(t.iva)); W("r-ivaa",usd(t.ivaa)); W("r-gan",usd(t.gan)); W("r-iibb",usd(t.iibb));
   W("r-flete",usd(t.flete)); W("r-seg",usd(t.seguro)); W("r-orig",usd(t.origen)); W("r-dest",usd(t.destino));
   W("r-landed",usd(t.landed)); W("r-landediva",usd(t.landedIva)); W("r-desemb",usd(t.desemb));
-  W("r-ars",ars(t.ars)); W("r-usdef",usd(t.usdEf)); W("r-n",t.n);
-  const fa=faltantes(D);
-  document.getElementById("faltantes").innerHTML=fa.length?`<ul class="faltantes">${fa.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<div class="ok">Nada pendiente.</div>`;
+  W("r-ars",ars(t.ars)); W("r-usdef",usd(t.usdEf));
+  const fa=faltantes(D), crit=fa.filter(x=>x[1]).length;
+  document.getElementById("faltantes").innerHTML=fa.length?`<ul class="faltantes">${fa.map(([x,c])=>`<li>${c?"<b>Crítico.</b> ":""}${esc(x)}</li>`).join("")}</ul>`:`<div class="ok">Nada pendiente.</div>`;
+  const av=document.getElementById("r-aviso"); av.hidden=!crit;
+  av.textContent=`Costeo incompleto: faltan ${crit} dato${crit>1?"s":""} crítico${crit>1?"s":""}. El landed todavía no incluye todo.`;
+  const ps=(D.productos||[]).filter(p=>num(p.cantidad)), u=ps.reduce((s,p)=>s+num(p.cantidad),0),
+    m2=ps.reduce((s,p)=>s+(num(p.m2_por_unidad)?num(p.cantidad)*num(p.m2_por_unidad):0),0);
+  W("r-control",`${ps.length} ítems · ${fmt(u,0)} unidades`+(m2?` · ${fmt(m2)} m²`:""));
   const aereo=(D.flete||{}).tipo==="aereo";
   W("lbl-cant",aereo?"Peso (kg)":"Volumen (m³)"); W("lbl-tarifa",aereo?"Tarifa (USD/kg)":"Tarifa (USD/m³)");
   document.querySelectorAll("[data-req]").forEach(el=>{ el.classList.toggle("falta", el.value.trim()===""&&!(el.dataset.req==="flete"&&num((D.flete||{}).total)!==null)); });

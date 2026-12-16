@@ -15,6 +15,14 @@ La NCM define cuánto se paga de derechos, estadística e IVA. Un error acá cam
 6. **Si hay dos posiciones posibles,** cargá la más probable y anotá la otra en el chat y en faltantes.
 7. **Avisá si la posición tiene intervenciones** (certificaciones, licencias, organismos de control): puede agregar costo y tiempo.
 
+## Si no encontrás las tasas
+
+Pasa seguido: la búsqueda web encuentra la posición, pero no las alícuotas argentinas vigentes (prueba con aberturas de aluminio, 16/12/2026). En ese caso:
+
+- Cargá la NCM con su fuente y dejá vacíos los % que no encontraste.
+- No uses tasas de otros países, de normas viejas ni "valores habituales".
+- Pedile al usuario los % (del despachante o de la consulta en ARCA). El costeo queda marcado como **incompleto** hasta tenerlos.
+
 ## Posiciones confirmadas por el despachante
 
 Se suman acá cuando el despachante valida una posición para un producto que se repite. Solo la posición y sus porcentajes, con la fecha. Sin precios ni proveedores.
