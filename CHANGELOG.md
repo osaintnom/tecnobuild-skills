@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.6.0 · 16/12/2026
+
+- `cotizaciones` 2.2.0: nueva skill `cliente-a-proveedor` (pedido de cotización a la fábrica). Detalle en `plugins/cotizaciones/CHANGELOG.md`.
+- `sincronizar_marca.py` también mantiene la marca de `cliente-a-proveedor`.
+- Instructivo para personas en `procesos/cliente-a-proveedor.md`.
+
 ## 0.5.0 · 10/12/2026
 
 - `tecnobuild-base` 0.1.4: `marca.json` sin Shenzhen en `ciudades` (contradecía `references/empresa.md`: es zona de fábricas, no oficina). Suma `web`, `whatsapp` (vacío hasta que se confirme), `presentacion` y `oficinas`.

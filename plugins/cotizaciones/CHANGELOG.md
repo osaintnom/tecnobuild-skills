@@ -1,5 +1,13 @@
 # Cambios
 
+## 2.2.0 · 16/12/2026
+- Nueva skill `cliente-a-proveedor`: arma el pedido de cotización (RFQ) a la fábrica en China, el camino de ida del circuito.
+  - Cuestionario obligatorio antes de armar (rubro, qué planillas y planos entran, proyecto, ciudad, OP, proveedor, fecha límite, datos a ocultar). Sin respuestas, el script no genera nada.
+  - Página 1 fija para todos los rubros, en inglés y chino simplificado: `PROYECTO · CIUDAD`, rubro, referencia, fechas, Remarks con 8 General rules y el recuadro Specific rules en blanco (lo completa el equipo a mano).
+  - Desde la página 2, Anexo A.1, A.2…: planos traducidos dentro del dibujo y planillas del cliente traducidas al inglés con glosario fijo. Controla celda por celda que no cambien números y que subtotales y totales cierren.
+  - No genera Excel de respuesta: cada fábrica cotiza en su formato.
+  - Probada con la planilla de carpinterías de una obra real (no se incluye en el repo por tener datos del cliente).
+
 ## 2.1.1 · 10/12/2026
 - Marca sincronizada desde `tecnobuild-base`: el pie ya no nombra Shenzhen como oficina (es zona de fábricas).
 

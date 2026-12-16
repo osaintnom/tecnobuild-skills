@@ -4,5 +4,6 @@ Instructivos para leer como persona (paso a paso, capturas, preguntas frecuentes
 
 | Proceso | Skill | Estado |
 |---|---|---|
+| [Pedido de cotización a la fábrica](cliente-a-proveedor.md) | `cotizaciones` (skill `cliente-a-proveedor`) | ✅ |
 | [Cotizaciones](cotizaciones.md) | `cotizaciones` | ✅ |
 | [Catálogos de proveedores](catalogos.md) | `catalogos` | ✅ |

@@ -18,6 +18,7 @@ FUENTE = os.path.join(RAIZ, "plugins/tecnobuild-base/skills/contexto-tecnobuild/
 # Skills que llevan copia de la marca: carpeta assets/ de cada una y qué archivos lleva
 DESTINOS = {
     "plugins/cotizaciones/skills/cotizaciones-tecnobuild/assets": ["marca.json", "logo", "fuentes"],
+    "plugins/cotizaciones/skills/cliente-a-proveedor/assets": ["marca.json", "logo", "fuentes"],
     "plugins/catalogos/skills/catalogos-tecnobuild/assets": ["marca.json", "logo", "fuentes", "estilos-base.css"],
 }
 

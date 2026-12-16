@@ -1,0 +1,61 @@
+{
+  "_nota": "Glosario fijo español → inglés para traducir planillas del cliente. Se aplica primero 'celdas' (celda completa), después 'reglas' (regex) y después 'frases' (la más larga primero). Si una palabra no está, el script NO la inventa: avisa y hay que agregarla acá (o en glosario_extra del JSON) con el OK del usuario.",
+  "celdas": {
+    "Marca de tipo": "Type mark",
+    "Modelo": "Model",
+    "U": "Qty",
+    "U.": "Qty",
+    "Descripción": "Description",
+    "Descripcion": "Description",
+    "Ancho": "Width",
+    "Altura": "Height",
+    "Alto": "Height",
+    "Area": "Area",
+    "Área": "Area",
+    "Nivel": "Level",
+    "Comentarios de tipo": "Type comments",
+    "Observaciones": "Remarks",
+    "Cantidad": "Qty",
+    "PLANILLA DE BARANDAS": "RAILINGS SCHEDULE",
+    "PLANILLA DE FRENTE INTEGRAL": "CURTAIN WALL SCHEDULE",
+    "PLANILLA DE PUERTA VENTANA": "DOOR-WINDOW (PATIO DOOR) SCHEDULE",
+    "PLANILLA DE VENTANAS": "WINDOWS SCHEDULE",
+    "PLANILLA DE PUERTAS": "DOORS SCHEDULE",
+    "PLANILLA DE CARPINTERIAS": "WINDOWS & DOORS SCHEDULE",
+    "FACHADA FRENTE": "FRONT ELEVATION",
+    "FACHADA CONTRAFRENTE": "REAR ELEVATION",
+    "FACHADA LATERAL": "SIDE ELEVATION",
+    "PB": "Ground floor",
+    "ENTREPISO": "Mezzanine"
+  },
+  "reglas": [
+    ["NPT\\s*-\\s*PB", "FFL - Ground floor"],
+    ["(\\d+)\\s*°\\s*Piso", "FLOOR_ORDINAL"],
+    ["^Total general:", "Grand total:"]
+  ],
+  "frases": {
+    "Frente Integral": "Curtain wall",
+    "Laminado": "Laminated",
+    "DVH": "IGU (double glazed)",
+    "Templado": "Tempered",
+    "Float": "Float",
+    "Incoloro": "Clear",
+    "Corrediza": "Sliding",
+    "Corredizo": "Sliding",
+    "Fijo": "Fixed",
+    "Paño fijo": "Fixed panel",
+    "Banderola": "Top-hung (transom)",
+    "Proyectante": "Projecting (top-hung, outward)",
+    "Batiente": "Casement",
+    "Oscilobatiente": "Tilt and turn",
+    "Pivotante": "Pivot",
+    "Plegadiza": "Folding",
+    "NPT": "FFL",
+    "Piso": "floor",
+    "ENTREPISO": "Mezzanine"
+  },
+  "abreviaturas_en": {
+    "FFL": "Finished floor level (NPT in the original)",
+    "IGU": "Insulated glass unit (DVH in the original): glass + air gap + glass, in mm"
+  }
+}
