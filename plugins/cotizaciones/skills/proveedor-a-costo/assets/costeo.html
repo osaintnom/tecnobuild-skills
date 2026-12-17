@@ -124,7 +124,7 @@ footer{padding:4px 24px 24px;font-size:11px;color:var(--texto2)}
       <tbody id="filas"></tbody>
     </table></div>
     <div class="acciones"><button class="prim" id="btn-add">+ Agregar producto</button></div>
-    <div class="nota" style="font-size:11px;color:var(--texto2);margin-top:8px">Un FOB y una cantidad por producto: los de la factura comercial. Los % de cada NCM los busca Claude y quedan "a confirmar" hasta que los valida el despachante. Flete y gastos comunes se prorratean por % de FOB.</div>
+    <div class="nota" style="font-size:11px;color:var(--texto2);margin-top:8px">Un FOB y una cantidad por producto: los de la factura comercial. Los % de cada NCM los busca Claude y quedan "a confirmar" hasta que los valida el despachante. Si cargás un % en un producto, se copia a los que tienen la misma NCM. Flete y gastos comunes se prorratean por % de FOB.</div>
   </section>
 
   <section class="card"><h2>Costo por producto (USD)</h2>
@@ -323,6 +323,9 @@ document.addEventListener("input",e=>{
   const el=e.target;
   if(el.dataset.k){ set(D,el.dataset.k, el.type==="checkbox"?el.checked:(el.value.trim()===""?null:el.value)); }
   else if(el.dataset.p){ const p=D.productos[+el.dataset.i]; p[el.dataset.p]=el.value.trim()===""?null:el.value;
+    // Misma NCM, mismas tasas: copia el % a los demás productos con esa posición.
+    if(PCT.includes(el.dataset.p)&&p.ncm) D.productos.forEach((q,j)=>{ if(j!==+el.dataset.i&&q.ncm===p.ncm){ q[el.dataset.p]=p[el.dataset.p];
+      const inp=document.querySelector(`[data-i="${j}"][data-p="${el.dataset.p}"]`); if(inp){ inp.value=el.value; inp.classList.toggle("falta",el.value.trim()===""); } } });
     if(REQ.has(el.dataset.p)) el.classList.toggle("falta",el.value.trim()==="");
     if(el.dataset.p==="ncm_estado") el.classList.toggle("falta",el.value!=="confirmada"); }
   else if(el.id==="referencia"||el.id==="fecha") D[el.id]=el.value;
