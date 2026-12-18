@@ -33,4 +33,4 @@ Revisor: *(a definir)*. Revisa que el cambio sea correcto, que no contradiga otr
 
 ## Skill nueva
 
-Copiá `plantillas/nueva-skill/` dentro del plugin que corresponda, completá el `SKILL.md`, sumá el plugin a `.claude-plugin/marketplace.json` si es nuevo, y anotalo en `CHANGELOG.md`. Subí la versión del plugin en su `plugin.json` y en el marketplace.
+Copiá `plantillas/nueva-skill/` dentro del plugin que corresponda, completá el `SKILL.md` (cada paso con la receta de la plantilla: entrada, qué hace, quién, salida, control y cuándo frenar), sumá el plugin a `.claude-plugin/marketplace.json` si es nuevo, y anotalo en `CHANGELOG.md`. Subí la versión del plugin en su `plugin.json` y en el marketplace.
