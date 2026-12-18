@@ -30,15 +30,48 @@ Toma la respuesta de la fábrica y calcula **cuánto le cuesta a TECNO.BUILD cad
 ## Entradas
 
 - **Cotización de la fábrica:** PDF o Excel, en inglés y en el formato que use cada fábrica. No todas contestan igual.
+- **Planos y planillas del cliente**, para validar en el paso 0 que la fábrica cotizó lo que se pidió.
 - **Datos de nacionalización:** flete internacional y CBM (los da el forwarder), gastos del despachante, impuestos y tasas, y gastos de puerto y terminal.
 - **Tipo de cambio.**
 - **Zona de la obra**, para el flete hasta la obra.
 
 ## Salidas
 
-- **Costo por producto**, por unidad y por m², con el detalle de cada componente: FOB, flete, impuestos y gastos.
-- **Faltantes y dudas** para volver a la fábrica: CBM, puerto, desvíos sin marcar, validez y opciones sin rotular.
+Solo se generan archivos para lo que se entrega. Los controles, los faltantes y las dudas van al chat.
+
+- **`OP-XXXX costeo.html`:** la página de costeo de la operación, para que la persona complete flete y gastos.
+- **`OP-XXXX costo.json`:** el costo por producto, por unidad y por m². Es el traspaso a `costo-a-cliente` (formato más abajo).
 - Todo es **interno**. El costo, el nombre de la fábrica y sus códigos nunca llegan al cliente.
+
+## Pasos (propuesta, 18/12/2026)
+
+Cada paso sigue la receta de `plantillas/nueva-skill/SKILL.md`.
+
+| Paso | Qué hace | Entrada | Salida |
+|---|---|---|---|
+| **0 Validar** | Compara ítem por ítem lo cotizado con lo pedido: tipos, cantidades, medidas, apertura, especificación, desvíos marcados, totales de unidades y m², y si trae CBM, Incoterm, puerto y plazo (reglas 5 y 7 del RFQ). | Archivo de la fábrica + planos y planillas del cliente (y el `RFQ.pdf` de la OP, si está) | **En el chat:** «coincide» o la lista de lo que no coincide y qué pedirle a la fábrica |
+| 1 Cuestionario | Pregunta lo que no está en los documentos. | Respuesta de la fábrica validada | En el chat: OP, zona de obra, opciones a costear, tipo de cambio, Incoterm |
+| 2 Leer la fábrica | Pasa cada ítem a una tabla, fiel al documento. | Archivo de la fábrica | Datos de trabajo (no se entregan): por ítem tipo, medidas, cantidad, m², FOB unitario y opción; total de la fábrica |
+| 3 NCM y tasas | Propone posición arancelaria y porcentajes, «a confirmar». | Ítems del paso 2 | Ítems con NCM y % |
+| 4 Armar página | Genera la página de costeo de esa OP, con su propio nombre de guardado. | Ítems con NCM | `OP-XXXX costeo.html` |
+| 5 Completar | La persona carga lo que saben el forwarder y el despachante. | `costeo.html` + cotización del forwarder y del despachante | «Descargar datos» |
+| 6 Cerrar | Recalcula, controla contra el total de la fábrica y frena si falta algo crítico. | Datos descargados | `OP-XXXX costo.json` |
+
+**El paso 0 es bloqueante.** Si la cotización no coincide con lo pedido, la etapa no sigue hasta tener una cotización corregida de la fábrica. Qué se le pide a la fábrica lo decide la persona.
+
+**Excepción: las medidas.** Una diferencia de medida entre lo cotizado y el plano no frena: se informa en el chat como **advertencia**, con el tipo, la medida pedida y la cotizada (definido el 18/12/2026).
+
+## Traspaso a la etapa 3: `costo.json` (propuesta)
+
+```
+op, fecha, tipo_cambio, incoterm
+opciones:  [{nombre: "con RPT"}, {nombre: "sin RPT"}]
+productos: [{tipo: "PV1", descripcion, ancho_mm, alto_mm, cantidad,
+             m2, opcion, costo_unitario_usd, costo_m2_usd}]
+total_costo_usd, faltantes, estado: "completo" | "con estimados"
+```
+
+No lleva el nombre de la fábrica ni sus códigos: la etapa 3 no los necesita y así no se cuelan en el PDF del cliente.
 
 ## Lo que vimos en una respuesta real (ventanas, 12/2026)
 
@@ -57,6 +90,8 @@ Los precios de ese caso no están en el repo (regla 4 de `CONTRIBUIR.md`).
 - **No inventar tasas ni costos.** Cada valor sale de una fuente: la fábrica, el forwarder, el despachante o el usuario. Si falta un valor, se pregunta o se marca como estimado, nunca se completa en silencio.
 - **Fidelidad con la fábrica:** los números del FOB se copian tal cual y se controla que los subtotales y el total cierren con el documento.
 - **Cuestionario obligatorio antes de calcular**, igual que en `cliente-a-proveedor`.
+- **Validar antes de costear (paso 0):** si la cotización no coincide con lo pedido, no se avanza.
+- **Sin archivos de más:** controles y faltantes se informan en el chat.
 - **Nada sensible en el repo:** ni costos reales, ni nombres de fábricas, ni datos de clientes.
 
 ## A definir (cuestionario pendiente)
@@ -64,11 +99,12 @@ Los precios de ese caso no están en el repo (regla 4 de `CONTRIBUIR.md`).
 1. **¿Hay una planilla de costeo que ya usen?** Si existe, se sigue tal cual.
 2. **¿Qué gastos entran entre el FOB y la obra?** Flete internacional, seguro, derechos, tasa de estadística, despachante, puerto y terminal, flete a obra, costos bancarios. ¿De dónde sale cada valor?
 3. **IVA y percepciones de importación:** ¿son costo o crédito que se recupera?
-4. **Prorrateo de los gastos comunes** (flete, despachante): ¿por valor FOB, por CBM, por m² u otro criterio?
+4. ~~Prorrateo de los gastos comunes~~ **Definido (18/12/2026):** por costo (valor FOB), no por volumen.
 5. **Opciones de la fábrica:** ¿se costean todas?
 6. **CBM faltante:** ¿se estima y se marca, o se frena y se pide a la fábrica?
 7. **Moneda del costo:** ¿USD, ARS o las dos? ¿Qué tipo de cambio se usa?
-8. **Archivo de salida:** ¿un Excel interno con el costo por producto, por unidad y por m²?
+8. ~~Archivo de salida~~ **Definido (18/12/2026):** `costeo.html` y `costo.json`; lo demás, en el chat.
+9. ~~Tolerancia en medidas~~ **Definido (18/12/2026):** una diferencia de medida es advertencia, no frena el paso 0.
 
 ## Qué se puede reusar
 
