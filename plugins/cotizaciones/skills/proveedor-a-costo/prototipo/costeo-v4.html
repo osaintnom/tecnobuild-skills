@@ -225,9 +225,17 @@ const CLAVE = "tb-costeo-" + (ORIGINAL._id || "x");
 let D = JSON.parse(localStorage.getItem(CLAVE) || "null") || structuredClone(ORIGINAL);
 const PCT = ["derechos_pct","estadistica_pct","iva_pct","iva_adicional_pct"];
 
+// Lee números en formato argentino (13.835,80) y en el de las fábricas (1,557.81).
 function num(v){ if(v===null||v===undefined||v==="") return null; if(typeof v==="number") return v;
-  let t=String(v).trim().replace(/\s/g,""); if(/^[1-9]\d{0,2}(\.\d{3})+$/.test(t)) t=t.replace(/\./g,""); if(t.includes(",")) t=t.replace(/\./g,"").replace(",",".");
-  const n=parseFloat(t); return isNaN(n)?null:n; }
+  let t=String(v).trim().replace(/\s/g,"").replace(/%$/,"");
+  const p=t.lastIndexOf("."), c=t.lastIndexOf(",");
+  if(p>=0&&c>=0){ // Los dos separadores: el último es el decimal.
+    const dec=p>c?".":",", mil=dec==="."?",":".";
+    t=t.split(mil).join("").replace(dec,"."); }
+  else if(/^-?\d{1,3}([.,]\d{3})+$/.test(t)) t=t.replace(/[.,]/g,""); // 1.500 o 1,500: miles.
+  else t=t.replace(",",".");                                           // 1,5 o 782.25: decimal.
+  if(!/^-?\d*\.?\d+$/.test(t)) return null;
+  return parseFloat(t); }
 const pct = v => { const n=num(v); return n===null?null:n/100; };
 const fmt = (v,d=2) => v===null||v===undefined||isNaN(v) ? "—" : v.toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
 const usd = v => v===null||v===undefined ? "—" : "USD " + fmt(v);
