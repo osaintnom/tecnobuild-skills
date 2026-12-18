@@ -29,7 +29,7 @@ Sobre el costo de la etapa 2, suma la **ganancia** y arma la **financiación**. 
 
 ## Entradas
 
-- **Costo por producto**, el que sale de `proveedor-a-costo`.
+- **Costo por producto:** `OP-XXXX costo.json`, el que sale de `proveedor-a-costo` (formato en su README).
 - **Ganancia:** la define el usuario en cada operación. Nunca se sube al repo.
 - **Esquema de pagos y financiación.**
 - **Planos del cliente**, para las miniaturas de cada ítem.
@@ -37,8 +37,21 @@ Sobre el costo de la etapa 2, suma la **ganancia** y arma la **financiación**. 
 
 ## Salidas
 
-- **PDF para el cliente** con la marca de TECNO.BUILD.
-- Una lista de faltantes antes de mandarlo.
+Solo se generan archivos para lo que se entrega. Los controles y faltantes van al chat.
+
+- **`OP-XXXX cotización.pdf`:** el PDF para el cliente, con la marca de TECNO.BUILD.
+
+## Pasos (propuesta, 18/12/2026)
+
+Cada paso sigue la receta de `plantillas/nueva-skill/SKILL.md`.
+
+| Paso | Qué hace | Entrada | Salida |
+|---|---|---|---|
+| 1 Cuestionario | Pregunta los datos del cliente y de la propuesta. | `costo.json` | En el chat: cliente, obra, contacto, opciones a ofrecer, validez |
+| 2 Ganancia | Aplica el margen sobre el costo. | `costo.json` + margen *(a definir)* | Precio de venta por producto |
+| 3 Financiación | Arma el esquema de pagos y el canje por m². | Precios + esquema *(a definir)* | Cuotas, fechas y m² de canje |
+| 4 Armar PDF | Cotización con la marca y los planos. | Precios + financiación + planos del cliente | `OP-XXXX cotización.pdf` |
+| 5 Revisar | Controla que no haya nada de la fábrica y que no falte nada. | `cotización.pdf` | En el chat: OK o faltantes |
 
 ## Financiación (idea a confirmar)
 
