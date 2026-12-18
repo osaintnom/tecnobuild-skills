@@ -112,6 +112,8 @@ footer{padding:4px 24px 24px;font-size:11px;color:var(--texto2)}
     <div class="campo"><label>TCA / terminal</label><input data-k="gastos_destino.tca" data-req="1"></div>
     <div class="campo"><label>Documentos</label><input data-k="gastos_destino.documentos" data-req="1"></div>
     <div class="campo"><label>Gastos locales</label><input data-k="gastos_destino.gastos_locales" data-req="1"></div>
+    <div class="campo"><label>Custodia</label><input data-k="gastos_destino.custodia" data-req="1"></div>
+    <div class="campo"><label>Gastos bancarios</label><input data-k="gastos_destino.gastos_bancarios" data-req="1"></div>
     <div class="campo"><label>Honorarios despachante</label><input data-k="gastos_destino.honorarios_despachante" data-req="1"></div>
     <div class="campo"><label>Flete interno a obra</label><input data-k="gastos_destino.flete_interno" data-req="1"></div>
     <div class="campo"><label>Total destino</label><div class="calc" id="c-destino"></div></div>
@@ -240,7 +242,7 @@ footer{padding:4px 24px 24px;font-size:11px;color:var(--texto2)}
 <footer>Generado por la skill proveedor-a-costo · TECNO.BUILD. Los cambios en esta página se guardan en este navegador. Para que Claude siga desde acá, usá "Descargar datos" y pasale el archivo.</footer>
 
 <script id="datos" type="application/json">{"referencia": "Caso hipotético", "fecha": "", "flete": {"tipo": "maritimo", "total": 1000}, "seguro_pct": 1,
-"gastos_origen": {"armado_carga": 0, "guia": 0, "thc": 0}, "gastos_destino": {"tca": 0, "documentos": 0, "gastos_locales": 0, "honorarios_despachante": 0, "flete_interno": 0},
+"gastos_origen": {"armado_carga": 0, "guia": 0, "thc": 0}, "gastos_destino": {"tca": 0, "documentos": 0, "gastos_locales": 0, "custodia": 0, "gastos_bancarios": 0, "honorarios_despachante": 0, "flete_interno": 0},
 "percepciones": {"ganancias_pct": 0, "iibb_pct": 0, "sumar_ganancias_al_costo": false, "sumar_iibb_al_costo": false},
 "productos": [{"proveedor": "Proveedor A", "producto": "Producto hipotético", "ncm": "Caso hipotético", "ncm_estado": "confirmada", "ncm_fuente": "Supuesto del informe",
 "cantidad": 1000, "unidad": "u", "fob_unit": 10, "fob_declarado": 7, "derechos_pct": 16, "estadistica_pct": 0, "iva_pct": 21, "iva_adicional_pct": 0}], "_id": "subfact-01"}</script>
@@ -268,7 +270,7 @@ const usd = v => v===null||v===undefined ? "—" : "USD " + fmt(v);
 const ars = v => v===null||v===undefined ? "—" : "ARS " + fmt(v,0);
 const get = (o,k) => k.split(".").reduce((a,p)=>a==null?undefined:a[p],o);
 function set(o,k,v){ const ps=k.split("."); let a=o; ps.slice(0,-1).forEach(p=>{ if(a[p]==null) a[p]={}; a=a[p]; }); a[ps.at(-1)]=v; }
-const GO=["armado_carga","guia","thc"], GD=["tca","documentos","gastos_locales","honorarios_despachante","flete_interno"];
+const GO=["armado_carga","guia","thc"], GD=["tca","documentos","gastos_locales","custodia","gastos_bancarios","honorarios_despachante","flete_interno"];
 
 // Mismo cálculo que calcular() en scripts/armar_costeo.py
 function calcular(d){
@@ -315,7 +317,7 @@ function faltantes(d){
   if(num(fl.total)===null&&(num(fl.cantidad)===null||num(fl.tarifa)===null)) out.push(["Flete internacional: falta el total o la cantidad (m³ / kg) y la tarifa del forwarder.",true]);
   if(vacio(d.seguro_pct)) out.push(["Seguro: falta el % (lo da el forwarder o la aseguradora).",false]);
   const N={armado_carga:"Armado de carga",guia:"Guía / BL",thc:"THC origen",tca:"TCA / terminal",documentos:"Documentos",
-    gastos_locales:"Gastos locales",honorarios_despachante:"Honorarios despachante",flete_interno:"Flete interno a obra"};
+    gastos_locales:"Gastos locales",custodia:"Custodia",gastos_bancarios:"Gastos bancarios",honorarios_despachante:"Honorarios despachante",flete_interno:"Flete interno a obra"};
   [["gastos_origen",GO,"origen"],["gastos_destino",GD,"destino"]].forEach(([g,ks,l])=>{
     const sin=ks.filter(k=>vacio((d[g]||{})[k])).map(k=>N[k]);
     if(sin.length) out.push([`Gastos en ${l} sin dato (cuentan como 0): ${sin.join(", ")}.`,false]); });
