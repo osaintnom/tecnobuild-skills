@@ -108,7 +108,7 @@ footer{padding:4px 24px 24px;font-size:11px;color:var(--texto2)}
     <div class="campo"><label>Total origen</label><div class="calc" id="c-origen"></div></div>
   </div></section>
 
-  <section class="card"><h2>Gastos en destino (USD)</h2><div class="grid">
+  <section class="card"><h2>Gastos en destino (USD, con IVA 21 %)</h2><div class="grid">
     <div class="campo"><label>TCA / terminal</label><input data-k="gastos_destino.tca" data-req="1"></div>
     <div class="campo"><label>Documentos</label><input data-k="gastos_destino.documentos" data-req="1"></div>
     <div class="campo"><label>Gastos locales</label><input data-k="gastos_destino.gastos_locales" data-req="1"></div>
@@ -116,8 +116,10 @@ footer{padding:4px 24px 24px;font-size:11px;color:var(--texto2)}
     <div class="campo"><label>Gastos bancarios</label><input data-k="gastos_destino.gastos_bancarios" data-req="1"></div>
     <div class="campo"><label>Honorarios despachante</label><input data-k="gastos_destino.honorarios_despachante" data-req="1"></div>
     <div class="campo"><label>Flete interno a obra</label><input data-k="gastos_destino.flete_interno" data-req="1"></div>
-    <div class="campo"><label>Total destino</label><div class="calc" id="c-destino"></div></div>
-  </div></section>
+    <div class="campo"><label>Total destino c/IVA</label><div class="calc" id="c-destino"></div></div>
+    <div class="campo"><label>Neto (va al costo)</label><div class="calc" id="c-destino-neto"></div></div>
+    <div class="campo"><label>IVA (crédito fiscal)</label><div class="calc" id="c-destino-iva"></div></div>
+  </div><div class="nota" style="font-size:11px;color:var(--texto2);margin-top:8px">Los importes llevan el IVA incluido. Al costo va el neto (importe ÷ 1,21); el IVA se suma al crédito fiscal de la importación. Campo vacío = valor por defecto (en gris).</div></section>
 
   <section class="card"><h2>Percepciones (sobre la base del IVA)</h2><div class="grid">
     <div class="campo"><label>Ganancias %</label><input data-k="percepciones.ganancias_pct" data-req="1">
@@ -205,7 +207,9 @@ footer{padding:4px 24px 24px;font-size:11px;color:var(--texto2)}
     <div><span>Derechos</span><span id="r-der"></span></div>
     <div><span>Tasa de estadística</span><span id="r-est"></span></div>
     <div><span>IVA</span><span id="r-iva"></span></div>
-    <div><span>IVA adicional</span><span id="r-ivaa"></span></div></div>
+    <div><span>IVA adicional</span><span id="r-ivaa"></span></div>
+    <div><span>IVA de gastos en destino</span><span id="r-ivag"></span></div>
+    <div><span><b>IVA crédito fiscal total</b></span><span id="r-ivacf"></span></div></div>
   <div class="grupo"><div class="tit">Percepciones</div>
     <div><span>Ganancias</span><span id="r-gan"></span></div>
     <div><span>IIBB</span><span id="r-iibb"></span></div></div>
@@ -213,7 +217,7 @@ footer{padding:4px 24px 24px;font-size:11px;color:var(--texto2)}
     <div><span>Flete internacional</span><span id="r-flete"></span></div>
     <div><span>Seguro</span><span id="r-seg"></span></div>
     <div><span>Gastos en origen</span><span id="r-orig"></span></div>
-    <div><span>Gastos en destino</span><span id="r-dest"></span></div></div>
+    <div><span>Gastos en destino (neto)</span><span id="r-dest"></span></div></div>
   <div class="big neto"><div class="tit">Landed neto total (sin IVA)</div><div class="v" id="r-landed"></div></div>
   <div class="big"><div class="tit">Landed total c/ IVA</div><div class="v" id="r-landediva"></div></div>
   <div class="big"><div class="tit">Desembolso total</div><div class="v" id="r-desemb"></div>
@@ -241,17 +245,20 @@ footer{padding:4px 24px 24px;font-size:11px;color:var(--texto2)}
 </main>
 <footer>Generado por la skill proveedor-a-costo · TECNO.BUILD. Los cambios en esta página se guardan en este navegador. Para que Claude siga desde acá, usá "Descargar datos" y pasale el archivo.</footer>
 
-<script id="datos" type="application/json">{"referencia": "Caso hipotético", "fecha": "", "flete": {"tipo": "maritimo", "total": 1000}, "seguro_pct": 1,
-"gastos_origen": {"armado_carga": 0, "guia": 0, "thc": 0}, "gastos_destino": {"tca": 0, "documentos": 0, "gastos_locales": 0, "custodia": 0, "gastos_bancarios": 0, "honorarios_despachante": 0, "flete_interno": 0},
-"percepciones": {"ganancias_pct": 0, "iibb_pct": 0, "sumar_ganancias_al_costo": false, "sumar_iibb_al_costo": false},
-"productos": [{"proveedor": "Proveedor A", "producto": "Producto hipotético", "ncm": "Caso hipotético", "ncm_estado": "confirmada", "ncm_fuente": "Supuesto del informe",
-"cantidad": 1000, "unidad": "u", "fob_unit": 10, "fob_declarado": 7, "derechos_pct": 16, "estadistica_pct": 0, "iva_pct": 21, "iva_adicional_pct": 0}], "_id": "subfact-01"}</script>
+<script id="datos" type="application/json">{"referencia": "Caso hipotético", "fecha": "", "flete": {"tipo": "maritimo", "cantidad": null, "tarifa": null, "total": null}, "seguro_pct": null, "gastos_origen": {"armado_carga": null, "guia": null, "thc": null}, "gastos_destino": {"tca": null, "documentos": null, "gastos_locales": null, "custodia": null, "gastos_bancarios": null, "honorarios_despachante": null, "flete_interno": null}, "percepciones": {"ganancias_pct": null, "iibb_pct": null, "sumar_ganancias_al_costo": false, "sumar_iibb_al_costo": false}, "productos": [{"proveedor": "Proveedor A", "producto": "Producto hipotético", "ncm": "Caso hipotético", "ncm_estado": "confirmada", "ncm_fuente": "Supuesto del informe", "cantidad": 1000, "unidad": "u", "fob_unit": 10, "fob_declarado": 7, "derechos_pct": 16, "estadistica_pct": 0, "iva_pct": 21, "iva_adicional_pct": 0}], "_id": "subfact-01", "tipo_cambio": {"oficial": null, "pago": null}}</script>
 <script>
 "use strict";
 const ORIGINAL = JSON.parse(document.getElementById("datos").textContent);
 const CLAVE = "tb-costeo-" + (ORIGINAL._id || "x");
 let D = JSON.parse(localStorage.getItem(CLAVE) || "null") || structuredClone(ORIGINAL);
 const PCT = ["derechos_pct","estadistica_pct","iva_pct","iva_adicional_pct"];
+// Valores por defecto: se usan cuando el campo está vacío. Escribir otro número los reemplaza.
+const DEF = {"flete.total":5200, "seguro_pct":1,
+  "gastos_origen.armado_carga":150, "gastos_origen.guia":200, "gastos_origen.thc":100,
+  "gastos_destino.tca":1760, "gastos_destino.documentos":0, "gastos_destino.gastos_locales":1058,
+  "gastos_destino.honorarios_despachante":850, "gastos_destino.flete_interno":1270,
+  "percepciones.ganancias_pct":0, "percepciones.iibb_pct":0, "tipo_cambio.oficial":1645, "tipo_cambio.pago":1680};
+const IVA_DESTINO = 0.21; // Los gastos en destino se cargan con IVA incluido.
 
 // Lee números en formato argentino (13.835,80) y en el de las fábricas (1,557.81).
 function num(v){ if(v===null||v===undefined||v==="") return null; if(typeof v==="number") return v;
@@ -273,11 +280,19 @@ function set(o,k,v){ const ps=k.split("."); let a=o; ps.slice(0,-1).forEach(p=>{
 const GO=["armado_carga","guia","thc"], GD=["tca","documentos","gastos_locales","custodia","gastos_bancarios","honorarios_despachante","flete_interno"];
 
 // Mismo cálculo que calcular() en scripts/armar_costeo.py
+// Copia de los datos con los valores por defecto puestos en los campos vacíos.
+// El flete por defecto solo se usa si tampoco hay cantidad × tarifa.
+function efectivo(d){ const e=structuredClone(d), vacio=v=>v===null||v===undefined||v==="";
+  Object.entries(DEF).forEach(([k,v])=>{ if(!vacio(get(e,k))) return;
+    if(k==="flete.total"&&num(get(e,"flete.cantidad"))!==null&&num(get(e,"flete.tarifa"))!==null) return;
+    set(e,k,v); }); return e; }
 function calcular(d){
+  d=efectivo(d);
   const fl=d.flete||{}; let flete=num(fl.total); if(flete===null) flete=(num(fl.cantidad)||0)*(num(fl.tarifa)||0);
   const seg=pct(d.seguro_pct)||0;
   const origen=GO.reduce((s,k)=>s+(num((d.gastos_origen||{})[k])||0),0);
-  const destino=GD.reduce((s,k)=>s+(num((d.gastos_destino||{})[k])||0),0);
+  const destinoBruto=GD.reduce((s,k)=>s+(num((d.gastos_destino||{})[k])||0),0);
+  const destino=destinoBruto/(1+IVA_DESTINO), ivaDest=destinoBruto-destino; // Neto al costo; IVA al crédito fiscal.
   const per=d.percepciones||{}, gp=pct(per.ganancias_pct)||0, ip=pct(per.iibb_pct)||0;
   const sg=!!per.sumar_ganancias_al_costo, si=!!per.sumar_iibb_al_costo;
   const tc=d.tipo_cambio||{}, tcof=num(tc.oficial), tcp=num(tc.pago)||tcof;
@@ -288,7 +303,7 @@ function calcular(d){
     const fob=q*(num(p.fob_unit)||0), sh=fobTotal?fob/fobTotal:0, ff=sh*flete, fs=fob*seg, cif=fob+ff+fs;
     const der=cif*(pct(p.derechos_pct)||0), est=cif*(pct(p.estadistica_pct)||0), base=cif+der+est;
     const iva=base*(pct(p.iva_pct)||0), ivaa=base*(pct(p.iva_adicional_pct)||0), gan=base*gp, iibb=base*ip;
-    const gastos=sh*(origen+destino);
+    const gastos=sh*(origen+destino), ivaG=sh*ivaDest;
     const landed=fob+ff+fs+der+est+gastos+(sg?gan:0)+(si?iibb:0);
     const trib=der+est+(sg?gan:0)+(si?iibb:0);
     const m2=num(p.m2_por_unidad);
@@ -299,20 +314,21 @@ function calcular(d){
     const ivaD=baseD*(pct(p.iva_pct)||0), ivaaD=baseD*(pct(p.iva_adicional_pct)||0), ganD=baseD*gp, iibbD=baseD*ip;
     const tribR=der+est+iva+ivaa+gan+iibb, tribD=derD+estD+ivaD+ivaaD+ganD+iibbD;
     const landedD=landed-(der-derD)-(est-estD)-(sg?gan-ganD:0)-(si?iibb-iibbD:0);
-    return {q,fob,sh,cif,der,est,iva,ivaa,gan,iibb,gastos,landed,landedArs,fobD,cifD,tribR,tribD,perd:tribR-tribD,landedD,unitD:landedD/q,
-      desR:landed+iva+ivaa+(sg?0:gan)+(si?0:iibb), desD:landedD+ivaD+ivaaD+(sg?0:ganD)+(si?0:iibbD),
-      unit:landed/q, unitIva:(landed+iva+ivaa)/q, m2:m2?landed/(q*m2):null, unitArs:landedArs===null?null:landedArs/q};
+    return {q,fob,sh,cif,der,est,iva,ivaa,ivaG,gan,iibb,gastos,landed,landedArs,fobD,cifD,tribR,tribD,perd:tribR-tribD,landedD,unitD:landedD/q,
+      desR:landed+iva+ivaa+ivaG+(sg?0:gan)+(si?0:iibb), desD:landedD+ivaD+ivaaD+ivaG+(sg?0:ganD)+(si?0:iibbD),
+      unit:landed/q, unitIva:(landed+iva+ivaa+ivaG)/q, m2:m2?landed/(q*m2):null, unitArs:landedArs===null?null:landedArs/q};
   });
   const v=filas.filter(Boolean), S=k=>v.reduce((s,f)=>s+f[k],0);
-  const t={fob:S("fob"),cif:S("cif"),der:S("der"),est:S("est"),iva:S("iva"),ivaa:S("ivaa"),gan:S("gan"),iibb:S("iibb"),
-    gastos:S("gastos"),landed:S("landed"),fobD:S("fobD"),cifD:S("cifD"),tribR:S("tribR"),tribD:S("tribD"),perd:S("perd"),landedD:S("landedD"),desR:S("desR"),desD:S("desD"),flete,seguro:fobTotal*seg,origen,destino,n:v.length};
-  t.landedIva=t.landed+t.iva+t.ivaa; t.desemb=t.landedIva+(sg?0:t.gan)+(si?0:t.iibb);
+  const t={fob:S("fob"),cif:S("cif"),der:S("der"),est:S("est"),iva:S("iva"),ivaa:S("ivaa"),ivaG:S("ivaG"),gan:S("gan"),iibb:S("iibb"),
+    gastos:S("gastos"),landed:S("landed"),fobD:S("fobD"),cifD:S("cifD"),tribR:S("tribR"),tribD:S("tribD"),perd:S("perd"),landedD:S("landedD"),desR:S("desR"),desD:S("desD"),flete,seguro:fobTotal*seg,origen,destino,destinoBruto,ivaDest,n:v.length};
+  t.ivaCF=t.iva+t.ivaa+t.ivaG; t.landedIva=t.landed+t.ivaCF; t.desemb=t.landedIva+(sg?0:t.gan)+(si?0:t.iibb);
   t.ars=tcof?S("landedArs"):null; t.usdEf=tcof?t.ars/tcp:null;
   return {t,filas};
 }
 
 // Mismo criterio que faltantes() en scripts/armar_costeo.py: [texto, crítico]
 function faltantes(d){
+  d=efectivo(d);
   const out=[], fl=d.flete||{}, vacio=v=>v===null||v===undefined||v==="";
   if(num(fl.total)===null&&(num(fl.cantidad)===null||num(fl.tarifa)===null)) out.push(["Flete internacional: falta el total o la cantidad (m³ / kg) y la tarifa del forwarder.",true]);
   if(vacio(d.seguro_pct)) out.push(["Seguro: falta el % (lo da el forwarder o la aseguradora).",false]);
@@ -390,7 +406,7 @@ function actualizar(){
     if(!prov.has(k)) prov.set(k,{n:0,q:0,m2:0,fob:0,sh:0,cif:0,de:0,iva:0,per:0,gastos:0,landed:0,landedIva:0,ars:0,sinArs:false});
     const g=prov.get(k), m2u=num(p.m2_por_unidad);
     g.n++; g.q+=f.q; g.m2+=m2u?f.q*m2u:0; g.fob+=f.fob; g.sh+=f.sh; g.cif+=f.cif; g.de+=f.der+f.est; g.iva+=f.iva+f.ivaa;
-    g.per+=f.gan+f.iibb; g.gastos+=f.gastos; g.landed+=f.landed; g.landedIva+=f.landed+f.iva+f.ivaa;
+    g.per+=f.gan+f.iibb; g.gastos+=f.gastos; g.landed+=f.landed; g.landedIva+=f.landed+f.iva+f.ivaa+f.ivaG;
     if(f.landedArs===null) g.sinArs=true; else g.ars+=f.landedArs; });
   const filaProv=(nom,g)=>`<td style="text-align:left">${nom}</td>`+[fmt(g.n,0),fmt(g.q,0),g.m2?fmt(g.m2):"—",n(g.fob),fmt(g.sh*100)+" %",n(g.cif),n(g.de),n(g.iva),n(g.per),n(g.gastos)]
     .map(v=>`<td class="n">${v}</td>`).join("")+[n(g.landed),n(g.landedIva)].map(v=>`<td class="n clave">${v}</td>`).join("")+`<td class="n">${g.sinArs?"—":ars(g.ars)}</td>`;
@@ -412,9 +428,9 @@ function actualizar(){
   W("r-fobd",usd(t.fobD)); W("r-baja",t.fob?usd(t.fob-t.fobD)+" · "+pp(t.fobD,t.fob):"—"); W("r-tribr",usd(t.tribR)); W("r-tribd",usd(t.tribD));
   W("r-perd",usd(t.perd)); W("r-perd-s",t.tribR?fmt(t.perd/t.tribR*100,1)+" % de los tributos que correspondían":"");
   W("r-vent",usd(t.landed-t.landedD)+(t.landed?" · "+fmt((t.landed-t.landedD)/t.landed*100,1)+" %":"")); W("r-caja",usd(t.desR-t.desD));
-  W("c-flete",usd(t.flete)); W("c-origen",usd(t.origen)); W("c-destino",usd(t.destino));
+  W("c-flete",usd(t.flete)); W("c-origen",usd(t.origen)); W("c-destino",usd(t.destinoBruto)); W("c-destino-neto",usd(t.destino)); W("c-destino-iva",usd(t.ivaDest));
   W("r-ref",[D.referencia,D.fecha].filter(Boolean).join(" · ")); W("r-fob",usd(t.fob)); W("r-cif",usd(t.cif));
-  W("r-der",usd(t.der)); W("r-est",usd(t.est)); W("r-iva",usd(t.iva)); W("r-ivaa",usd(t.ivaa)); W("r-gan",usd(t.gan)); W("r-iibb",usd(t.iibb));
+  W("r-der",usd(t.der)); W("r-est",usd(t.est)); W("r-iva",usd(t.iva)); W("r-ivaa",usd(t.ivaa)); W("r-ivag",usd(t.ivaG)); W("r-ivacf",usd(t.ivaCF)); W("r-gan",usd(t.gan)); W("r-iibb",usd(t.iibb));
   W("r-flete",usd(t.flete)); W("r-seg",usd(t.seguro)); W("r-orig",usd(t.origen)); W("r-dest",usd(t.destino));
   W("r-landed",usd(t.landed)); W("r-landediva",usd(t.landedIva)); W("r-desemb",usd(t.desemb));
   W("r-ars",ars(t.ars)); W("r-usdef",usd(t.usdEf));
@@ -430,7 +446,8 @@ function actualizar(){
   W("r-control",`${ps.length} ítems · ${fmt(u,0)} unidades`+(m2?` · ${fmt(m2)} m²`:""));
   const aereo=(D.flete||{}).tipo==="aereo";
   W("lbl-cant",aereo?"Peso (kg)":"Volumen (m³)"); W("lbl-tarifa",aereo?"Tarifa (USD/kg)":"Tarifa (USD/m³)");
-  document.querySelectorAll("[data-req]").forEach(el=>{ el.classList.toggle("falta", el.value.trim()===""&&!(el.dataset.req==="flete"&&num((D.flete||{}).total)!==null)); });
+  const E=efectivo(D);
+  document.querySelectorAll("[data-req]").forEach(el=>{ el.classList.toggle("falta", el.value.trim()===""&&!(el.dataset.k in DEF)&&!(el.dataset.req==="flete"&&num((E.flete||{}).total)!==null)); });
   document.title="Costeo "+(D.referencia||"")+" · TECNO.BUILD";
   localStorage.setItem(CLAVE,JSON.stringify(D));
 }
@@ -439,6 +456,7 @@ function cargarCampos(){
   document.querySelectorAll("[data-k]").forEach(el=>{
     const v=get(D,el.dataset.k);
     if(el.type==="checkbox") el.checked=!!v; else el.value=v??(el.tagName==="SELECT"?"maritimo":"");
+    if(el.dataset.k in DEF) el.placeholder=fmt(DEF[el.dataset.k],DEF[el.dataset.k]%1?2:0);
   });
   document.getElementById("referencia").value=D.referencia||""; document.getElementById("fecha").value=D.fecha||"";
 }
