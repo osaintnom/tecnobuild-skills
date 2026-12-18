@@ -81,6 +81,7 @@ footer{padding:4px 24px 24px;font-size:11px;color:var(--texto2)}
   <div class="esp"></div>
   <input id="referencia" placeholder="Referencia / OP">
   <input id="fecha" placeholder="Fecha" style="width:110px">
+  <button class="sec" id="btn-guardar" title="Baja una copia de esta página con todo lo cargado adentro">Guardar costeo</button>
   <button class="sec" id="btn-json" title="Guarda los datos para que Claude siga desde acá">Descargar datos</button>
   <button class="sec" id="btn-reset" title="Descarta lo que cambiaste en esta página">Volver al original</button>
   <button class="sec icono" id="btn-limpiar" title="Limpiar datos: deja la planilla en blanco" aria-label="Limpiar datos">
@@ -243,7 +244,7 @@ footer{padding:4px 24px 24px;font-size:11px;color:var(--texto2)}
     <div class="nota" id="r-control-nota">Tiene que coincidir con el total del documento de la fábrica.</div></div>
 </aside>
 </main>
-<footer>Generado por la skill proveedor-a-costo · TECNO.BUILD. Los cambios en esta página se guardan en este navegador. Para que Claude siga desde acá, usá "Descargar datos" y pasale el archivo.</footer>
+<footer>Generado por la skill proveedor-a-costo · TECNO.BUILD. Los cambios se guardan solos en este navegador. Para tener el costeo en un archivo propio, que podés abrir en otra computadora o mandar, usá "Guardar costeo". Para que Claude siga desde acá, usá "Descargar datos" y pasale el archivo.</footer>
 
 <script id="datos" type="application/json">{"referencia": "Caso hipotético", "fecha": "", "flete": {"tipo": "maritimo", "cantidad": null, "tarifa": null, "total": null}, "seguro_pct": null, "gastos_origen": {"armado_carga": null, "guia": null, "thc": null}, "gastos_destino": {"tca": null, "documentos": null, "gastos_locales": null, "custodia": null, "gastos_bancarios": null, "honorarios_despachante": null, "flete_interno": null}, "percepciones": {"ganancias_pct": null, "iibb_pct": null, "sumar_ganancias_al_costo": false, "sumar_iibb_al_costo": false}, "productos": [{"proveedor": "Proveedor A", "producto": "Producto hipotético", "ncm": "Caso hipotético", "ncm_estado": "confirmada", "ncm_fuente": "Supuesto del informe", "cantidad": 1000, "unidad": "u", "fob_unit": 10, "fob_declarado": 7, "derechos_pct": 16, "estadistica_pct": 0, "iva_pct": 21, "iva_adicional_pct": 0}], "_id": "subfact-01", "tipo_cambio": {"oficial": null, "pago": null}}</script>
 <script>
@@ -492,6 +493,17 @@ function vaciar(o){ Object.keys(o).forEach(k=>{ const v=o[k];
 document.getElementById("btn-limpiar").onclick=()=>{ if(confirm("¿Limpiar todos los datos? La planilla queda en blanco.")){
   D=vaciar(structuredClone(D)); D._id=ORIGINAL._id; D.flete=D.flete||{}; D.flete.tipo="maritimo"; D.referencia=""; D.fecha="";
   document.getElementById("sub-pct").value=""; cargarCampos(); dibujarFilas(); actualizar(); } };
+// Guardar costeo: baja una copia de esta página con los datos cargados adentro.
+// La copia tiene su propio _id, así que guarda sus cambios aparte y no pisa otros costeos.
+document.getElementById("btn-guardar").onclick=()=>{
+  const ref=(D.referencia||"costeo").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")||"costeo";
+  const datos=structuredClone(D); datos._id=ref+"-"+Date.now().toString(36);
+  const doc=document.documentElement.cloneNode(true);
+  doc.querySelector("#datos").textContent=JSON.stringify(datos).replace(/</g,"\\u003c");
+  ["filas","resultados","totales","por-proveedor","prov-totales","comparativa","comp-totales","faltantes"].forEach(id=>{ const el=doc.querySelector("#"+id); if(el) el.innerHTML=""; });
+  const html="<!DOCTYPE html>\n"+doc.outerHTML;
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));
+  a.download="costeo-"+ref+".html"; document.body.appendChild(a); a.click(); a.remove(); };
 document.getElementById("btn-json").onclick=()=>{
   const out=structuredClone(D); delete out._id;
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:"application/json"}));
