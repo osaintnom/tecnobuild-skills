@@ -59,6 +59,8 @@ Cada paso sigue la receta de `plantillas/nueva-skill/SKILL.md`.
 
 **El paso 0 es bloqueante.** Si la cotización no coincide con lo pedido, la etapa no sigue hasta tener una cotización corregida de la fábrica. Qué se le pide a la fábrica lo decide la persona.
 
+**Excepción: las medidas.** Una diferencia de medida entre lo cotizado y el plano no frena: se informa en el chat como **advertencia**, con el tipo, la medida pedida y la cotizada (definido el 18/12/2026).
+
 ## Traspaso a la etapa 3: `costo.json` (propuesta)
 
 ```
@@ -102,7 +104,7 @@ Los precios de ese caso no están en el repo (regla 4 de `CONTRIBUIR.md`).
 6. **CBM faltante:** ¿se estima y se marca, o se frena y se pide a la fábrica?
 7. **Moneda del costo:** ¿USD, ARS o las dos? ¿Qué tipo de cambio se usa?
 8. ~~Archivo de salida~~ **Definido (18/12/2026):** `costeo.html` y `costo.json`; lo demás, en el chat.
-9. **Tolerancia en medidas (paso 0):** ¿una diferencia de pocos milímetros cuenta como no concordancia? ¿Hasta cuánto?
+9. ~~Tolerancia en medidas~~ **Definido (18/12/2026):** una diferencia de medida es advertencia, no frena el paso 0.
 
 ## Qué se puede reusar
 
