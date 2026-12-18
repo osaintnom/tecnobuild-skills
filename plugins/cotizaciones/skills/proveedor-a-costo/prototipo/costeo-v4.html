@@ -131,6 +131,11 @@ footer{padding:4px 24px 24px;font-size:11px;color:var(--texto2)}
     <div class="nota" style="font-size:11px;color:var(--texto2);margin-top:8px">Carga en cada producto un "FOB SUB" = FOB unit. × (1 − %). Después lo podés cambiar ítem por ítem en la tabla. Vacío = se declara el valor real. Flete y seguro se declaran por su valor real (surgen del BL y la póliza).</div>
   </section>
 
+  <section class="card"><h2>Control contra la fábrica</h2><div class="grid">
+    <div class="campo"><label>Total de la fábrica (USD)</label><input data-k="total_fabrica" data-req="1"><div class="nota">El total FOB del documento de la fábrica, tal cual.</div></div>
+    <div class="campo"><label>FOB total cargado</label><div class="calc" id="c-control"></div></div>
+  </div></section>
+
   <section class="card"><h2>Productos del despacho</h2>
     <div class="tabla"><table>
       <thead><tr>
@@ -208,7 +213,9 @@ footer{padding:4px 24px 24px;font-size:11px;color:var(--texto2)}
     <div class="nota">Tributos al TC oficial; el resto, al TC de compra.</div></div>
   <div class="grupo"><div class="tit">Control contra la fábrica</div>
     <div><span id="r-control"></span></div>
-    <div class="nota">Tiene que coincidir con el total del documento de la fábrica.</div></div>
+    <div><span>Total de la fábrica</span><span id="r-tfab"></span></div>
+    <div><span>Diferencia</span><span id="r-dif"></span></div>
+    <div class="nota" id="r-control-nota">Tiene que coincidir con el total del documento de la fábrica.</div></div>
 </aside>
 </main>
 <footer>Generado por la skill proveedor-a-costo · TECNO.BUILD. Los cambios en esta página se guardan en este navegador. Para que Claude siga desde acá, usá "Descargar datos" y pasale el archivo.</footer>
@@ -295,6 +302,10 @@ function faltantes(d){
     if(sin.length) out.push([`Gastos en ${l} sin dato (cuentan como 0): ${sin.join(", ")}.`,false]); });
   const per=d.percepciones||{}, sinp=[["ganancias_pct","Ganancias"],["iibb_pct","IIBB"]].filter(([k])=>vacio(per[k])).map(x=>x[1]);
   if(sinp.length) out.push([`Percepciones sin %: ${sinp.join(" y ")} (las confirma el despachante).`,false]);
+  const tf=num(d.total_fabrica);
+  if(tf===null) out.push(["Total de la fábrica: falta (sin él no se puede controlar que el FOB cargado esté completo).",true]);
+  else { const fob=(d.productos||[]).reduce((s,p)=>s+(num(p.cantidad)?num(p.cantidad)*(num(p.fob_unit)||0):0),0);
+    if(Math.abs(fob-tf)>0.05) out.push([`El FOB cargado (USD ${fmt(fob)}) no coincide con el total de la fábrica (USD ${fmt(tf)}): diferencia USD ${fmt(fob-tf)}. Revisá cantidades y precios.`,true]); }
   if(!num((d.tipo_cambio||{}).oficial)) out.push(["Tipo de cambio oficial: falta (sin él no hay valores en pesos).",false]);
   const porNcm=new Map(), orden=["derechos","estadística","IVA","IVA adicional"];
   (d.productos||[]).forEach((p,i)=>{
@@ -378,6 +389,9 @@ function actualizar(){
   av.textContent=`Costeo incompleto: faltan ${crit} dato${crit>1?"s":""} crítico${crit>1?"s":""}. El landed todavía no incluye todo.`;
   const ps=(D.productos||[]).filter(p=>num(p.cantidad)), u=ps.reduce((s,p)=>s+num(p.cantidad),0),
     m2=ps.reduce((s,p)=>s+(num(p.m2_por_unidad)?num(p.cantidad)*num(p.m2_por_unidad):0),0);
+  const tf=num(D.total_fabrica), dif=tf===null?null:t.fob-tf, cierra=dif!==null&&Math.abs(dif)<=0.05;
+  W("c-control",usd(t.fob)); W("r-tfab",usd(tf)); W("r-dif",dif===null?"—":(cierra?"Cierra ✓":usd(dif)));
+  document.getElementById("r-dif").style.color=dif===null?"":(cierra?"#7FD49B":"#FF8A70");
   W("r-control",`${ps.length} ítems · ${fmt(u,0)} unidades`+(m2?` · ${fmt(m2)} m²`:""));
   const aereo=(D.flete||{}).tipo==="aereo";
   W("lbl-cant",aereo?"Peso (kg)":"Volumen (m³)"); W("lbl-tarifa",aereo?"Tarifa (USD/kg)":"Tarifa (USD/m³)");
