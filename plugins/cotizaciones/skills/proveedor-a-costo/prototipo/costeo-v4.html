@@ -20,6 +20,8 @@ header input{background:var(--carbon2);border:1px solid var(--linea-c);color:var
 button{font:600 13px var(--texto);border-radius:4px;padding:8px 14px;cursor:pointer;border:1px solid var(--linea-c);background:var(--carbon2);color:var(--hueso)}
 button.prim{background:var(--naranja-btn);border-color:var(--naranja-btn);color:#fff}
 button.sec{background:#fff;color:var(--carbon);border-color:var(--linea)}
+button.icono{display:inline-flex;align-items:center;justify-content:center;padding:6px 9px}
+button.icono svg{width:20px;height:20px;display:block}
 button.x{background:none;border:none;color:var(--texto2);padding:2px 6px;font-size:16px}
 main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding:20px 24px;align-items:start}
 .card{background:#fff;border:1px solid var(--linea);border-left:3px solid var(--naranja);border-radius:6px;padding:16px 18px;margin-bottom:16px}
@@ -81,6 +83,11 @@ footer{padding:4px 24px 24px;font-size:11px;color:var(--texto2)}
   <input id="fecha" placeholder="Fecha" style="width:110px">
   <button class="sec" id="btn-json" title="Guarda los datos para que Claude siga desde acá">Descargar datos</button>
   <button class="sec" id="btn-reset" title="Descarta lo que cambiaste en esta página">Volver al original</button>
+  <button class="sec icono" id="btn-limpiar" title="Limpiar datos: deja la planilla en blanco" aria-label="Limpiar datos">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 3l-7.5 7.5"/><path d="M11 8.5l4.5 4.5"/><path d="M11 8.5L3 13l8 8 4.5-8"/><path d="M7.2 15.2l2.6 2.6"/><path d="M9.2 11.6l3.2 3.2"/>
+    </svg>
+  </button>
   <button class="prim" onclick="window.print()">Imprimir</button>
 </header>
 <main>
@@ -458,6 +465,13 @@ document.getElementById("btn-sub").onclick=()=>{ const k=1-(num(document.getElem
   (D.productos||[]).forEach(p=>{ const r=num(p.fob_unit); if(r!==null) p.fob_declarado=+(r*k).toFixed(4); }); dibujarFilas(); actualizar(); };
 document.getElementById("btn-sub-limpiar").onclick=()=>{ (D.productos||[]).forEach(p=>{ p.fob_declarado=null; }); dibujarFilas(); actualizar(); };
 document.getElementById("btn-reset").onclick=()=>{ if(confirm("¿Descartar los cambios hechos en esta página?")){ localStorage.removeItem(CLAVE); D=structuredClone(ORIGINAL); cargarCampos(); dibujarFilas(); actualizar(); } };
+// Limpiar: deja todos los campos vacíos y la tabla de productos sin filas. «Volver al original» lo deshace.
+function vaciar(o){ Object.keys(o).forEach(k=>{ const v=o[k];
+  if(Array.isArray(v)) o[k]=[]; else if(v&&typeof v==="object") vaciar(v);
+  else if(typeof v==="boolean") o[k]=false; else o[k]=null; }); return o; }
+document.getElementById("btn-limpiar").onclick=()=>{ if(confirm("¿Limpiar todos los datos? La planilla queda en blanco.")){
+  D=vaciar(structuredClone(D)); D._id=ORIGINAL._id; D.flete=D.flete||{}; D.flete.tipo="maritimo"; D.referencia=""; D.fecha="";
+  document.getElementById("sub-pct").value=""; cargarCampos(); dibujarFilas(); actualizar(); } };
 document.getElementById("btn-json").onclick=()=>{
   const out=structuredClone(D); delete out._id;
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:"application/json"}));
