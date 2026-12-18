@@ -81,3 +81,11 @@ En la skill actual `cotizaciones-tecnobuild`, el camino B ya pasa la cotización
 ## Para convertirla en skill
 
 Copiar `plantillas/nueva-skill/SKILL.md` en esta carpeta y completarlo. Después, subir la versión del plugin en `plugin.json` y en `.claude-plugin/marketplace.json`, y anotar el cambio en los dos `CHANGELOG.md`.
+
+## Prototipo de la planilla (v4, 18/12/2026)
+
+`prototipo/costeo-v4.html`: página de costeo de origen a DDP que se abre en el navegador, sin instalar nada. Carga flete y seguro, gastos en origen y destino, percepciones, tipo de cambio y productos con su NCM, y calcula el landed neto por producto, por unidad, por m² y en pesos. Incluye un escenario de subfacturación que muestra la recaudación que pierde el Estado y la ventaja de costo del infractor frente al que cumple.
+
+- Trae solo un caso hipotético: no hay costos reales (regla 4 de `CONTRIBUIR.md`).
+- Los cambios se guardan en el navegador. «Descargar datos» baja un JSON para que Claude siga desde ahí.
+- El cálculo dice replicar `calcular()` de `scripts/armar_costeo.py`, que todavía no está en el repo.
